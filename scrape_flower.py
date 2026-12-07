@@ -1,15 +1,7 @@
-import json
-from datetime import datetime
-import pytz
-import re
-import requests
-from bs4 import BeautifulSoup
+import time
+from scraper_utils import create_session, get_7day_average, load_data, now_jst_str, save_data
 
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-    "Accept": "text/html,application/xhtml+xml,application/xhtml,*/*;q=0.9",
-    "Accept-Language": "ja,en-US;q=0.9,en;q=0.8",
-}
+REQUEST_DELAY_SEC = 0.3
 
 FLOWERS = [
     # 便利ツールふくびき group1: 便利ツール + トルネコ + フラワーギフト券
@@ -66,74 +58,59 @@ FLOWERS = [
     {"name": "しっこくダリア",       "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67ddb7", "cats": ["スペシャル", "トルネコ", "フラワーギフト券Ⅱ"]},
 ]
 
-def get_7day_average(url):
-    try:
-        res = requests.get(url, headers=HEADERS, timeout=30)
-        if res.status_code != 200:
-            return None
-        soup = BeautifulSoup(res.text, 'html.parser')
-        for tr in soup.find_all('tr'):
-            tds = tr.find_all('td')
-            if len(tds) >= 2:
-                if '7日' in tds[0].get_text():
-                    price_text = tds[1].get_text().replace(',', '').replace('G', '').strip()
-                    if price_text.isdigit():
-                        return int(price_text)
-        page_text = soup.get_text()
-        match = re.search(r'7日(?:間の)?平均.*?([\d,]+)', page_text)
-        if match:
-            return int(match.group(1).replace(',', ''))
-    except Exception as e:
-        print(f"Exception: {e}")
-    return None
 
 def main():
-    existing = {}
-    try:
-        with open('data.json', 'r', encoding='utf-8') as f:
-            existing = json.load(f)
-    except Exception:
-        pass
+    existing = load_data()
 
     prev_items = {}
-    if existing.get('flower') and existing['flower'].get('items'):
-        for item in existing['flower']['items']:
-            prev_items[item['name']] = item.get('price')
+    if existing.get("flower") and existing["flower"].get("items"):
+        for item in existing["flower"]["items"]:
+            prev_items[item["name"]] = item.get("price")
 
+    session = create_session()
     results = []
     failed = []
+    fallback_count = 0
+
     for i, flower in enumerate(FLOWERS):
         print(f"[{i+1}/{len(FLOWERS)}] {flower['name']} を取得中...")
-        price = get_7day_average(flower['url'])
-        if price is None:
-            price = prev_items.get(flower['name'])
-            if price is None:
-                failed.append(flower['name'])
+        live_price = get_7day_average(flower["url"], session=session)
+        if live_price is None:
+            failed.append(flower["name"])
+            price = prev_items.get(flower["name"])
+            if price is not None:
+                fallback_count += 1
+                print(f"  → 取得失敗。前回値 {price:,} G を維持")
             else:
-                print(f"  → 取得失敗。前回値 {price:,} を維持")
+                print("  → 取得失敗（前回値なし）")
         else:
+            price = live_price
             print(f"  → {price:,} G")
-        results.append({
-            "name": flower['name'],
-            "url":  flower['url'],
-            "cats": flower['cats'],
-            "price": price
-        })
 
-    now = datetime.now(pytz.timezone('Asia/Tokyo')).strftime('%Y-%m-%d %H:%M:%S')
+        results.append({
+            "name": flower["name"],
+            "url": flower["url"],
+            "cats": flower["cats"],
+            "price": price,
+        })
+        if i + 1 < len(FLOWERS) and REQUEST_DELAY_SEC > 0:
+            time.sleep(REQUEST_DELAY_SEC)
+
+    now = now_jst_str()
     updated_at = now if not failed else f"{now}（取得失敗: {len(failed)}件）"
 
-    existing['flower'] = {
+    existing["flower"] = {
         "updated_at": updated_at,
-        "items": results
+        "items": results,
     }
 
-    with open('data.json', 'w', encoding='utf-8') as f:
-        json.dump(existing, f, indent=4, ensure_ascii=False)
+    save_data(existing)
 
-    print(f"\nフラワー相場更新完了: {len(results) - len(failed)}/{len(results)} 件取得成功")
+    ok_count = len(results) - len(failed)
+    print(f"\nフラワー相場更新完了: {ok_count}/{len(results)} 件取得成功（前回値維持: {fallback_count}件）")
     if failed:
         print(f"取得失敗: {', '.join(failed)}")
+
 
 if __name__ == "__main__":
     main()
