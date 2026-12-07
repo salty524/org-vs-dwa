@@ -1762,6 +1762,7 @@ details.info-accordion[open] summary .chevron {
     const FLOWER_CATEGORIES = [
         { key: 'all',               label: '全て' },
         { key: '便利ツール',         label: '便利ツール' },
+        { key: 'ゆめのかけら',       label: 'ゆめのかけら' },
         { key: 'スペシャル',         label: 'スペシャル' },
         { key: 'トルネコ',           label: 'トルネコ交換券' },
         { key: 'フラワーギフト券',   label: 'ギフト券' },
@@ -1799,6 +1800,16 @@ details.info-accordion[open] summary .chevron {
         'ゼニスブルーダリア': '#2563eb',
         'グレープダリア': '#6b21a8',
         'フォグブルーダリア': '#64748b',
+        'なでしこダリア': '#e8a2b8',
+        'ももいろダリア': '#f0748b',
+        'あんずダリア': '#f29c59',
+        'たまごダリア': '#f5d278',
+        'うすみどりダリア': '#a9c9b4',
+        'わかみどりダリア': '#7cc576',
+        'ふじねずダリア': '#8f8eb8',
+        'あわふじダリア': '#9eb0d8',
+        'しろすみれダリア': '#c8c6d8',
+        'しらゆりダリア': '#dbd9d2',
         'カスタードダリア': '#fef3c7',
         'ふかみどりダリア': '#14532d',
         'しろはなだダリア': '#93c5fd',
@@ -2299,7 +2310,9 @@ details.info-accordion[open] summary .chevron {
 
         const items = flowerData.items;
         const isTorune = state.flowerFilter === 'トルネコ';
+        const isDream  = state.flowerFilter === 'ゆめのかけら';
         const TICKET_COST = 10000;
+        const DREAM_FRAGMENTS = 5;
         const feeMult = state.bazaarFee ? 0.95 : 1.0;
         const q = state.flowerSearch.trim().toLowerCase();
 
@@ -2345,7 +2358,9 @@ details.info-accordion[open] summary .chevron {
 
         document.getElementById('flower-price-th').textContent = isTorune
             ? (state.bazaarFee ? 'バザー相場 / 純利益(券・5%控除)' : 'バザー相場 / 券差引(手数料なし)')
-            : (state.bazaarFee ? 'バザー相場 / 手取り(5%控除)' : 'バザー相場（7日平均）');
+            : isDream
+                ? (state.bazaarFee ? 'バザー相場 / かけら単価(5%控除)' : 'バザー相場 / かけら単価(÷5個)')
+                : (state.bazaarFee ? 'バザー相場 / 手取り(5%控除)' : 'バザー相場（7日平均）');
 
         const tbody = document.getElementById('flower-tbody');
         tbody.textContent = '';
@@ -2419,6 +2434,14 @@ details.info-accordion[open] summary .chevron {
                     const chipSpan = document.createElement('span');
                     chipSpan.className = 'net-chip num ' + (net >= 0 ? 'pos' : 'neg');
                     chipSpan.textContent = `${state.bazaarFee ? '純利益' : '券差引'} ${net >= 0 ? '+' : ''}${net.toLocaleString('ja-JP')} G`;
+                    chip.appendChild(chipSpan);
+                    tdPrice.appendChild(chip);
+                } else if (isDream) {
+                    const perFrag = Math.floor((item.price * feeMult) / DREAM_FRAGMENTS);
+                    const chip = document.createElement('div');
+                    const chipSpan = document.createElement('span');
+                    chipSpan.className = 'net-chip pos num';
+                    chipSpan.textContent = `かけら単価 ${perFrag.toLocaleString('ja-JP')} G/個`;
                     chip.appendChild(chipSpan);
                     tdPrice.appendChild(chip);
                 } else if (state.bazaarFee) {
