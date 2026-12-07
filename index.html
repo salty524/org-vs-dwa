@@ -174,13 +174,22 @@ summary:focus-visible {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 6px 11px;
+    height: 30px;
+    padding: 0 7px 0 11px;
     border-radius: var(--radius-pill);
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
     font-size: 12px;
+    line-height: 1;
     color: var(--text-secondary);
     white-space: nowrap;
+}
+
+#freshness-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1;
 }
 
 .freshness-dot {
@@ -204,10 +213,15 @@ summary:focus-visible {
 }
 
 .freshness-age {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 18px;
+    padding: 0 7px;
     font-size: 11px;
-    padding: 1px 6px;
+    line-height: 1;
     border-radius: var(--radius-pill);
-    background: rgba(255, 255, 255, 0.07);
+    background: rgba(255, 255, 255, 0.08);
     color: var(--text-primary);
     font-weight: 600;
 }
@@ -978,14 +992,16 @@ table.data-table {
     appearance: none;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 6px 10px;
+    gap: 6px;
+    height: 30px;
+    padding: 0 6px 0 11px;
     border-radius: var(--radius-pill);
     border: 1px solid var(--border-subtle);
     background: var(--bg-surface);
     color: var(--text-secondary);
     font-size: 12px;
     font-weight: 600;
+    line-height: 1;
     cursor: pointer;
     white-space: nowrap;
     flex-shrink: 0;
@@ -1005,9 +1021,17 @@ table.data-table {
 }
 
 .filter-count {
-    font-family: var(--font-mono);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 18px;
+    min-width: 22px;
+    padding: 0 6px;
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
     font-size: 11px;
-    padding: 1px 6px;
+    font-weight: 600;
+    line-height: 1;
     border-radius: var(--radius-pill);
     background: rgba(255, 255, 255, 0.07);
     color: var(--text-secondary);
@@ -1110,11 +1134,14 @@ table.data-table {
     width: 22px;
     height: 22px;
     border-radius: 6px;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
     font-size: 11px;
     font-weight: 700;
-    display: grid;
-    place-items: center;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
     color: var(--text-muted);
     background: rgba(255, 255, 255, 0.04);
@@ -1151,12 +1178,15 @@ table.data-table {
 .flower-row-top3 { background: rgba(217, 119, 6, 0.035); }
 
 .net-chip {
-    display: inline-block;
-    font-family: var(--font-mono);
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
     font-size: 11px;
     font-weight: 600;
+    line-height: 1.25;
     margin-top: 3px;
-    padding: 1px 6px;
+    padding: 2px 7px;
     border-radius: 4px;
 }
 
@@ -1944,7 +1974,6 @@ details.info-accordion[open] summary .chevron {
             const span = document.createElement('span');
             span.className = 'freshness-age num';
             span.textContent = ageLabel;
-            textEl.appendChild(document.createTextNode(' '));
             textEl.appendChild(span);
         }
 
