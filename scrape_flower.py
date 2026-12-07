@@ -4,17 +4,17 @@ from scraper_utils import create_session, get_7day_average, load_data, now_jst_s
 REQUEST_DELAY_SEC = 0.3
 
 FLOWERS = [
-    # 便利ツールふくびき group1: 便利ツール + トルネコ + フラワーギフト券
-    {"name": "カナリヤダリア",       "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67dd9c", "cats": ["便利ツール", "トルネコ", "フラワーギフト券"]},
-    {"name": "アンバーダリア",       "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67dd9d", "cats": ["便利ツール", "トルネコ", "フラワーギフト券"]},
-    {"name": "ベビーピンクダリア",   "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67dd9e", "cats": ["便利ツール", "トルネコ", "フラワーギフト券"]},
-    {"name": "あおりんごダリア",     "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67dd9f", "cats": ["便利ツール", "トルネコ", "フラワーギフト券"]},
-    {"name": "レモンダリア",         "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67dda0", "cats": ["便利ツール", "トルネコ", "フラワーギフト券"]},
-    {"name": "ミントダリア",         "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67dda1", "cats": ["便利ツール", "トルネコ", "フラワーギフト券"]},
-    {"name": "シーグリーンダリア",   "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67dda2", "cats": ["便利ツール", "トルネコ", "フラワーギフト券"]},
-    {"name": "しらあいダリア",       "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67dda3", "cats": ["便利ツール", "トルネコ", "フラワーギフト券"]},
-    {"name": "しゅいろダリア",       "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67dda4", "cats": ["便利ツール", "トルネコ", "フラワーギフト券"]},
-    {"name": "ふじいろダリア",       "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67dda5", "cats": ["便利ツール", "トルネコ", "フラワーギフト券"]},
+    # ゆめのかけら交換所（旧・便利ツールふくびき group1）: ゆめのかけら(×5) + トルネコ + フラワーギフト券
+    {"name": "カナリヤダリア",       "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67dd9c", "cats": ["ゆめのかけら", "トルネコ", "フラワーギフト券"]},
+    {"name": "アンバーダリア",       "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67dd9d", "cats": ["ゆめのかけら", "トルネコ", "フラワーギフト券"]},
+    {"name": "ベビーピンクダリア",   "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67dd9e", "cats": ["ゆめのかけら", "トルネコ", "フラワーギフト券"]},
+    {"name": "あおりんごダリア",     "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67dd9f", "cats": ["ゆめのかけら", "トルネコ", "フラワーギフト券"]},
+    {"name": "レモンダリア",         "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67dda0", "cats": ["ゆめのかけら", "トルネコ", "フラワーギフト券"]},
+    {"name": "ミントダリア",         "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67dda1", "cats": ["ゆめのかけら", "トルネコ", "フラワーギフト券"]},
+    {"name": "シーグリーンダリア",   "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67dda2", "cats": ["ゆめのかけら", "トルネコ", "フラワーギフト券"]},
+    {"name": "しらあいダリア",       "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67dda3", "cats": ["ゆめのかけら", "トルネコ", "フラワーギフト券"]},
+    {"name": "しゅいろダリア",       "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67dda4", "cats": ["ゆめのかけら", "トルネコ", "フラワーギフト券"]},
+    {"name": "ふじいろダリア",       "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67dda5", "cats": ["ゆめのかけら", "トルネコ", "フラワーギフト券"]},
     # 便利ツールふくびき group2: 便利ツール + トルネコ
     {"name": "あまいろダリア",       "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67ddb8", "cats": ["便利ツール", "トルネコ"]},
     {"name": "こげちゃダリア",       "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67ddb9", "cats": ["便利ツール", "トルネコ"]},
@@ -37,6 +37,17 @@ FLOWERS = [
     {"name": "ゼニスブルーダリア",   "url": "https://dqx-souba.game-blog.app/item/detail/68241913bc07819a62421c1e", "cats": ["便利ツール"]},
     {"name": "グレープダリア",       "url": "https://dqx-souba.game-blog.app/item/detail/68241914bc07819a62421c1f", "cats": ["便利ツール"]},
     {"name": "フォグブルーダリア",   "url": "https://dqx-souba.game-blog.app/item/detail/68241914bc07819a62421c20", "cats": ["便利ツール"]},
+    # 便利ツールふくびき group4（Ver.8.1追加）: 便利ツールのみ
+    {"name": "なでしこダリア",       "url": "https://dqx-souba.game-blog.app/item/detail/6ad1a227d55dbcc69d092e9b", "cats": ["便利ツール"]},
+    {"name": "ももいろダリア",       "url": "https://dqx-souba.game-blog.app/item/detail/6ad1a227d55dbcc69d092e9c", "cats": ["便利ツール"]},
+    {"name": "あんずダリア",         "url": "https://dqx-souba.game-blog.app/item/detail/6ad1a227d55dbcc69d092e9d", "cats": ["便利ツール"]},
+    {"name": "たまごダリア",         "url": "https://dqx-souba.game-blog.app/item/detail/6ad1a227d55dbcc69d092e9e", "cats": ["便利ツール"]},
+    {"name": "うすみどりダリア",     "url": "https://dqx-souba.game-blog.app/item/detail/6ad1a227d55dbcc69d092e9f", "cats": ["便利ツール"]},
+    {"name": "わかみどりダリア",     "url": "https://dqx-souba.game-blog.app/item/detail/6ad1a228d55dbcc69d092ea0", "cats": ["便利ツール"]},
+    {"name": "ふじねずダリア",       "url": "https://dqx-souba.game-blog.app/item/detail/6ad1a228d55dbcc69d092ea1", "cats": ["便利ツール"]},
+    {"name": "あわふじダリア",       "url": "https://dqx-souba.game-blog.app/item/detail/6ad1a228d55dbcc69d092ea2", "cats": ["便利ツール"]},
+    {"name": "しろすみれダリア",     "url": "https://dqx-souba.game-blog.app/item/detail/6ad1a228d55dbcc69d092ea3", "cats": ["便利ツール"]},
+    {"name": "しらゆりダリア",       "url": "https://dqx-souba.game-blog.app/item/detail/6ad1a228d55dbcc69d092ea4", "cats": ["便利ツール"]},
     # スペシャルふくびき: スペシャル + トルネコ + フラワーギフト券Ⅱ
     {"name": "カスタードダリア",     "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67dda6", "cats": ["スペシャル", "トルネコ", "フラワーギフト券Ⅱ"]},
     {"name": "ふかみどりダリア",     "url": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67dda7", "cats": ["スペシャル", "トルネコ", "フラワーギフト券Ⅱ"]},
