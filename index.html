@@ -665,6 +665,30 @@ table.data-table {
     text-align: left;
 }
 
+.th-sub {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (min-width: 641px) {
+    .fuku-table { table-layout: fixed; }
+    .fuku-table th:nth-child(1) { width: 25%; }
+    .fuku-table th:nth-child(2) { width: 18.5%; }
+    .fuku-table th:nth-child(3) { width: 18.5%; }
+    .fuku-table th:nth-child(4) { width: 19%; }
+    .fuku-table th:nth-child(5) { width: 19%; }
+
+    .dogdra-table { table-layout: fixed; }
+    .dogdra-table th:nth-child(1) { width: 34%; }
+    .dogdra-table th:nth-child(2) { width: 28%; }
+    .dogdra-table th:nth-child(3) { width: 38%; }
+}
+
 .data-table td {
     padding: 13px 14px;
     text-align: right;
@@ -1655,7 +1679,7 @@ details.info-accordion[open] summary .chevron {
             <!-- Material Table -->
             <div class="table-card">
                 <div class="table-scroll">
-                    <table class="data-table">
+                    <table class="data-table dogdra-table">
                         <thead>
                             <tr>
                                 <th>アイテム</th>
@@ -2042,6 +2066,19 @@ details.info-accordion[open] summary .chevron {
             ? '7日間平均（手数料5%控除）'
             : '7日間平均（手数料控除なし）';
 
+        function setPrizeHeader(id, rankText, coinName) {
+            const th = document.getElementById(id);
+            th.textContent = '';
+            th.appendChild(document.createTextNode(rankText));
+            if (coinName) {
+                const sub = document.createElement('span');
+                sub.className = 'th-sub';
+                sub.textContent = coinName;
+                sub.title = coinName;
+                th.appendChild(sub);
+            }
+        }
+
         const p1Label = names.x ? `1等（${names.x}）` : '1等価格';
         const p2Label = names.y ? `2等（${names.y}）` : '2等価格';
         const p3Label = names.z ? `3等（${names.z}）` : '3等価格';
@@ -2049,9 +2086,9 @@ details.info-accordion[open] summary .chevron {
             ? '期待値 / 1回'
             : `期待値 / ${state.pulls.toLocaleString('ja-JP')}回`;
 
-        document.getElementById('th-prize-1').textContent = p1Label;
-        document.getElementById('th-prize-2').textContent = p2Label;
-        document.getElementById('th-prize-3').textContent = p3Label;
+        setPrizeHeader('th-prize-1', '1等価格', names.x);
+        setPrizeHeader('th-prize-2', '2等価格', names.y);
+        setPrizeHeader('th-prize-3', '3等価格', names.z);
         document.getElementById('th-fuku-ev').textContent = evLabel;
 
         document.getElementById('o1').dataset.label = p1Label;
