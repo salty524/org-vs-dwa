@@ -70,6 +70,7 @@ html {
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    scrollbar-gutter: stable;
     scrollbar-width: thin;
     scrollbar-color: #2b354b var(--bg-canvas);
 }
@@ -969,25 +970,21 @@ table.data-table {
 /* ── Flower Tab ── */
 .filter-scroll {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
 }
-.filter-scroll::-webkit-scrollbar { display: none; }
 
 .filter-pill {
     appearance: none;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 7px 12px;
+    gap: 5px;
+    padding: 6px 10px;
     border-radius: var(--radius-pill);
     border: 1px solid var(--border-subtle);
     background: var(--bg-surface);
     color: var(--text-secondary);
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
@@ -1976,7 +1973,7 @@ details.info-accordion[open] summary .chevron {
         const railRect = rail.getBoundingClientRect();
         const btnRect = activeBtn.getBoundingClientRect();
         indicator.style.width = `${btnRect.width}px`;
-        indicator.style.transform = `translateX(${btnRect.left - railRect.left - 4}px)`;
+        indicator.style.transform = `translateX(${btnRect.left - railRect.left - rail.clientLeft - 4}px)`;
     }
 
     function switchTab(name, updateHash = true) {
