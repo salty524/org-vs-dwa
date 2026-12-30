@@ -1,4 +1,6 @@
-from scraper_utils import create_session, fetch_item_info, load_data, now_jst_str, save_data
+import sys
+
+from scraper_utils import EXIT_NO_PRICES, create_session, fetch_item_info, load_data, now_jst_str, save_data
 
 URLS = {
     "cell": "https://dqx-souba.game-blog.app/item/detail/636e62ea1807614fdf67dd4b",
@@ -41,7 +43,8 @@ def main():
     print(f"ドグドラ更新完了: 魔因細胞={fmt(final_cell)}, 輝晶の砕片={fmt(final_shard)}")
     if failed:
         print(f"警告: {', '.join(failed)} の取得に失敗。前回値を維持しました。")
+    return EXIT_NO_PRICES if len(failed) == len(URLS) else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

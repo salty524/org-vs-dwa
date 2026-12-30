@@ -1,5 +1,6 @@
+import sys
 import time
-from scraper_utils import create_session, get_7day_average, load_data, now_jst_str, save_data
+from scraper_utils import EXIT_NO_PRICES, create_session, get_7day_average, load_data, now_jst_str, save_data
 
 REQUEST_DELAY_SEC = 0.3
 
@@ -121,7 +122,8 @@ def main():
     print(f"\nフラワー相場更新完了: {ok_count}/{len(results)} 件取得成功（前回値維持: {fallback_count}件）")
     if failed:
         print(f"取得失敗: {', '.join(failed)}")
+    return EXIT_NO_PRICES if ok_count == 0 else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

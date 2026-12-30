@@ -1,4 +1,6 @@
-from scraper_utils import create_session, fetch_item_info, load_data, now_jst_str, save_data
+import sys
+
+from scraper_utils import EXIT_NO_PRICES, create_session, fetch_item_info, load_data, now_jst_str, save_data
 
 URLS = {
     "x": "https://dqx-souba.game-blog.app/item/detail/6a6c1abcdf7f8ffc7562b9d7",
@@ -53,7 +55,8 @@ def main():
     )
     if failed:
         print(f"警告: {', '.join(failed)} の取得に失敗。前回値を維持しました。")
+    return EXIT_NO_PRICES if len(failed) == len(URLS) else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

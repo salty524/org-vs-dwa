@@ -14,6 +14,9 @@ except ImportError:
 JST = timezone(timedelta(hours=9))
 DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data.json")
 
+# 1件も価格を取得できなかったときの終了コード（run_scrape.bat が例外終了の 1 と区別する）
+EXIT_NO_PRICES = 3
+
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -83,8 +86,10 @@ def _extract_7day_average(soup):
                 if price_text.isdigit():
                     return int(price_text)
 
+    # カード表示では出品数（「7日間平均 194品」）と価格（「7日間平均 513,200G」）が
+    # 同じラベルで並ぶため、直後の数値に G が付くものだけを価格とみなす
     page_text = soup.get_text(" ", strip=True)
-    match = re.search(r"7日(?:間の)?平均値?[^\d]*([\d,]+)\s*[GＧ]", page_text)
+    match = re.search(r"7日間?の?平均値?\s*[:：]?\s*([\d,]+)\s*[GＧ]", page_text)
     if match:
         digits = match.group(1).replace(",", "")
         if digits.isdigit():
