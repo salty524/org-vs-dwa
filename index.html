@@ -5,1588 +5,450 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DQX 金策期待値計算</title>
 <meta name="description" content="ドラゴンクエスト10のオーグリードvsドワチャッカふくびき期待値、ドグドラ持ち寄り収支、レア花（ダリア）相場をまとめて確認できる金策計算ツール。">
+<meta name="theme-color" content="#282828">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DQX 金策期待値計算">
+<meta property="og:description" content="ふくびきの期待値、ドグドラ持ち寄りの収支、ダリア58種の相場をまとめて確認できます。">
+<meta property="og:url" content="https://salty524.github.io/org-vs-dwa/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23282828'/%3E%3Cpath d='M5 16h10v11H5z' fill='%23e2796a'/%3E%3Cpath d='M5 10h10v5H5z' fill='%23eda497'/%3E%3Cpath d='M17 20h10v7H17z' fill='%23d2a54a'/%3E%3Cpath d='M17 12h10v7H17z' fill='%23e1c283'/%3E%3Cpath d='M17 5h10v6H17z' fill='%23efdebb'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<!-- 数字だけ桁幅のそろう書体にする（Zen Kaku Gothic New の数字は幅が不揃いなため） -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700&text=0123456789%2C.%2B%E2%88%92%25G&display=swap" rel="stylesheet">
 <style>
 :root {
-    --bg-canvas: #0b0e14;
-    --bg-surface: #121722;
-    --bg-surface-2: #181f2e;
-    --bg-surface-3: #20293c;
-    --bg-glass: rgba(18, 23, 34, 0.82);
-
-    --border-subtle: rgba(255, 255, 255, 0.07);
-    --border-default: rgba(255, 255, 255, 0.12);
-    --border-strong: rgba(255, 255, 255, 0.22);
-
-    --text-primary: #f1f5f9;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
-
-    --accent-gold: #f5b942;
-    --accent-gold-soft: rgba(245, 185, 66, 0.14);
-    --accent-gold-border: rgba(245, 185, 66, 0.34);
-
-    --accent-orgo: #f87171;
-    --accent-orgo-soft: rgba(248, 113, 113, 0.13);
-    --accent-orgo-border: rgba(248, 113, 113, 0.34);
-
-    --accent-profit: #34d399;
-    --accent-profit-soft: rgba(52, 211, 153, 0.13);
-    --accent-profit-border: rgba(52, 211, 153, 0.34);
-
-    --accent-loss: #fb7185;
-    --accent-loss-soft: rgba(251, 113, 133, 0.13);
-    --accent-loss-border: rgba(251, 113, 133, 0.34);
-
-    --accent-info: #60a5fa;
-    --accent-info-soft: rgba(96, 165, 250, 0.13);
-    --accent-info-border: rgba(96, 165, 250, 0.32);
-
-    --accent-flower: #c084fc;
-
-    --ambient-glow: rgba(245, 185, 66, 0.12);
-
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 16px;
-    --radius-pill: 9999px;
-
-    --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 12px 32px -12px rgba(0, 0, 0, 0.55);
-    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
-
-    --font-sans: 'Inter', 'Noto Sans JP', system-ui, -apple-system, 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
-    --font-mono: 'JetBrains Mono', 'Inter', ui-monospace, SFMono-Regular, monospace;
+    color-scheme: dark;
+    --surface: #282828;
+    --raised: #363636;
+    --text: #f2f2f2;
+    --text-2: #c2c2c2;
+    --text-3: #a3a3a3;
+    --ink: #1c1c1c;
+    --line: #454545;
+    --control: #858585;
+    --neutral: #6a6a6a;
+    --orgo-1: #e2796a; --orgo-2: #eda497; --orgo-3: #f5cdc5;
+    --gata-1: #d2a54a; --gata-2: #e1c283; --gata-3: #efdebb;
+    --gain: #86cda3;
+    --loss: #f29b8c;
+    --warning: #e8c06a;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-*, *::before, *::after {
-    box-sizing: border-box;
-}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html {
-    background-color: var(--bg-canvas);
-    color: var(--text-primary);
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
+    background: var(--surface);
     scrollbar-gutter: stable;
-    scrollbar-width: thin;
-    scrollbar-color: #2b354b var(--bg-canvas);
+    scrollbar-color: #5c5c5c var(--surface);
 }
 
 body {
     margin: 0;
-    min-height: 100vh;
-    min-height: 100dvh;
-    background:
-        radial-gradient(900px 420px at 50% -80px, var(--ambient-glow), transparent 72%),
-        var(--bg-canvas);
-    transition: background 0.4s ease;
-    display: flex;
-    flex-direction: column;
+    background: var(--surface);
+    color: var(--text);
+    font: 500 14px/1.6 'Noto Sans JP', 'Zen Kaku Gothic New', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    line-break: strict;
+    overflow-wrap: anywhere;
+    -webkit-text-size-adjust: 100%;
 }
 
-body[data-theme-glow="orgo"]   { --ambient-glow: rgba(248, 113, 113, 0.13); }
-body[data-theme-glow="gata"]   { --ambient-glow: rgba(245, 185, 66, 0.13); }
-body[data-theme-glow="profit"] { --ambient-glow: rgba(52, 211, 153, 0.12); }
-body[data-theme-glow="loss"]   { --ambient-glow: rgba(251, 113, 133, 0.12); }
-body[data-theme-glow="flower"] { --ambient-glow: rgba(192, 132, 252, 0.12); }
+::selection { background: var(--text); color: var(--ink); }
 
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: var(--bg-canvas); }
-::-webkit-scrollbar-thumb { background: #2b354b; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #3e4c6b; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+h1, h2, h3, p, figure, dl, dd, ol { margin: 0; padding: 0; }
 
-button, input, select {
-    font: inherit;
+a {
     color: inherit;
-}
-
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-summary:focus-visible {
-    outline: 2px solid var(--accent-gold);
-    outline-offset: 2px;
-}
-
-.num {
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum" 1;
-}
-
-/* ── App Shell ── */
-.app-shell {
-    width: 100%;
-    max-width: 840px;
-    margin: 0 auto;
-    padding: 20px 18px 40px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-}
-
-/* ── Top Header ── */
-.app-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-}
-
-.brand-mark {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: linear-gradient(145deg, rgba(245, 185, 66, 0.22), rgba(245, 185, 66, 0.05));
-    border: 1px solid var(--accent-gold-border);
-    display: grid;
-    place-items: center;
-    color: var(--accent-gold);
-    flex-shrink: 0;
-    box-shadow: 0 4px 14px rgba(245, 185, 66, 0.12);
-}
-
-.brand-text h1 {
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    margin: 0;
-    line-height: 1.25;
-}
-
-.brand-text p {
-    font-size: 12px;
-    color: var(--text-muted);
-    margin: 2px 0 0;
-}
-
-.freshness-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    height: 30px;
-    padding: 0 7px 0 11px;
-    border-radius: var(--radius-pill);
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    font-size: 12px;
-    line-height: 1;
-    color: var(--text-secondary);
-    white-space: nowrap;
-}
-
-#freshness-text {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    line-height: 1;
-}
-
-.freshness-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--accent-profit);
-    box-shadow: 0 0 8px rgba(52, 211, 153, 0.65);
-    flex-shrink: 0;
-}
-
-.freshness-pill.stale {
-    border-color: var(--accent-gold-border);
-    background: rgba(245, 185, 66, 0.08);
-    color: #fde68a;
-}
-
-.freshness-pill.stale .freshness-dot {
-    background: var(--accent-gold);
-    box-shadow: 0 0 8px rgba(245, 185, 66, 0.65);
-}
-
-.freshness-age {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 18px;
-    padding: 0 7px;
-    font-size: 11px;
-    line-height: 1;
-    border-radius: var(--radius-pill);
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--text-primary);
-    font-weight: 600;
-}
-
-/* ── Sticky Tab Rail ── */
-.nav-sticky {
-    position: sticky;
-    top: 10px;
-    z-index: 30;
-}
-
-.tab-rail {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    padding: 4px;
-    border-radius: var(--radius-md);
-    background: var(--bg-glass);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid var(--border-default);
-    box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.65);
-}
-
-.tab-indicator {
-    position: absolute;
-    top: 4px;
-    left: 4px;
-    height: calc(100% - 8px);
-    border-radius: 9px;
-    background: var(--bg-surface-3);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-    transition: transform 0.34s var(--ease-spring), width 0.34s var(--ease-spring);
-    pointer-events: none;
-    z-index: 0;
-}
-
-.tab-btn {
-    position: relative;
-    z-index: 1;
-    appearance: none;
-    background: transparent;
-    border: none;
-    padding: 10px 12px;
-    border-radius: 9px;
-    font-size: 13.5px;
-    font-weight: 600;
-    color: var(--text-secondary);
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    transition: color 0.2s ease;
-    white-space: nowrap;
-}
-
-.tab-btn:hover {
-    color: var(--text-primary);
-}
-
-.tab-btn[aria-selected="true"] {
-    color: var(--text-primary);
-}
-
-.tab-btn svg {
-    width: 15px;
-    height: 15px;
-    flex-shrink: 0;
-    opacity: 0.72;
-    transition: opacity 0.2s ease, color 0.2s ease;
-}
-
-.tab-btn[aria-selected="true"] svg {
-    opacity: 1;
-    color: var(--accent-gold);
-}
-
-/* ── Loading & Error States ── */
-.loading-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    padding: 48px 20px;
-    text-align: center;
-    color: var(--text-secondary);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-}
-
-.spinner {
-    width: 24px;
-    height: 24px;
-    border: 2.5px solid rgba(255, 255, 255, 0.12);
-    border-top-color: var(--accent-gold);
-    border-radius: 50%;
-    animation: spin 0.75s linear infinite;
-}
-
-@keyframes spin { to { transform: rotate(360deg); } }
-
-.error-banner {
-    display: none;
-    align-items: center;
-    gap: 10px;
-    padding: 11px 14px;
-    border-radius: var(--radius-md);
-    background: rgba(245, 185, 66, 0.1);
-    border: 1px solid var(--accent-gold-border);
-    color: #fde68a;
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-.error-banner.show {
-    display: flex;
-}
-
-.error-banner svg {
-    width: 17px;
-    height: 17px;
-    flex-shrink: 0;
-    color: var(--accent-gold);
-}
-
-/* ── Tab Panels ── */
-.tab-panel {
-    display: none;
-    flex-direction: column;
-    gap: 14px;
-    animation: panelIn 0.26s var(--ease-spring);
-}
-
-.tab-panel.active {
-    display: flex;
-}
-
-@keyframes panelIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
-
-/* ── Surface Cards ── */
-.panel-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    padding: 18px;
-    box-shadow: var(--shadow-card);
-}
-
-/* ── Verdict Hero Card ── */
-.verdict-hero {
-    border-radius: var(--radius-lg);
-    padding: 20px 22px;
-    border: 1px solid var(--border-default);
-    background: var(--bg-surface);
-    box-shadow: var(--shadow-card);
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    transition: border-color 0.25s ease, background 0.25s ease;
-}
-
-.verdict-hero.orgo {
-    background: linear-gradient(155deg, rgba(248, 113, 113, 0.15) 0%, var(--bg-surface) 65%);
-    border-color: var(--accent-orgo-border);
-}
-
-.verdict-hero.gata {
-    background: linear-gradient(155deg, rgba(245, 185, 66, 0.15) 0%, var(--bg-surface) 65%);
-    border-color: var(--accent-gold-border);
-}
-
-.verdict-hero.even {
-    background: linear-gradient(155deg, rgba(96, 165, 250, 0.12) 0%, var(--bg-surface) 65%);
-    border-color: var(--accent-info-border);
-}
-
-.verdict-hero.profit {
-    background: linear-gradient(155deg, rgba(52, 211, 153, 0.14) 0%, var(--bg-surface) 65%);
-    border-color: var(--accent-profit-border);
-}
-
-.verdict-hero.loss {
-    background: linear-gradient(155deg, rgba(251, 113, 133, 0.15) 0%, var(--bg-surface) 65%);
-    border-color: var(--accent-loss-border);
-}
-
-.verdict-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-}
-
-.verdict-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11.5px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    padding: 4px 10px;
-    border-radius: var(--radius-pill);
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--text-secondary);
-    margin-bottom: 8px;
-}
-
-.verdict-hero.orgo   .verdict-badge { background: var(--accent-orgo-soft); color: #fca5a5; }
-.verdict-hero.gata   .verdict-badge { background: var(--accent-gold-soft); color: #fde68a; }
-.verdict-hero.even   .verdict-badge { background: var(--accent-info-soft); color: #bfdbfe; }
-.verdict-hero.profit .verdict-badge { background: var(--accent-profit-soft); color: #6ee7b7; }
-.verdict-hero.loss   .verdict-badge { background: var(--accent-loss-soft); color: #fda4af; }
-
-.verdict-title {
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    margin: 0;
-    line-height: 1.3;
-}
-
-.verdict-sub {
-    font-size: 13px;
-    color: var(--text-secondary);
-    margin: 5px 0 0;
-    line-height: 1.5;
-}
-
-.verdict-kpi {
-    text-align: right;
-    flex-shrink: 0;
-}
-
-.verdict-kpi-label {
-    font-size: 11.5px;
-    color: var(--text-secondary);
-    margin-bottom: 3px;
-}
-
-.verdict-kpi-value {
-    font-family: var(--font-mono);
-    font-size: 26px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-}
-
-.verdict-hero.orgo   .verdict-kpi-value { color: #fca5a5; }
-.verdict-hero.gata   .verdict-kpi-value { color: var(--accent-gold); }
-.verdict-hero.even   .verdict-kpi-value { color: #93c5fd; }
-.verdict-hero.profit .verdict-kpi-value { color: var(--accent-profit); }
-.verdict-hero.loss   .verdict-kpi-value { color: var(--accent-loss); }
-
-.verdict-kpi-unit {
-    font-size: 14px;
-    font-weight: 600;
-    margin-left: 2px;
-    opacity: 0.85;
-}
-
-/* ── EV Head-to-Head Bars ── */
-.ev-bars {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-    padding-top: 12px;
-    border-top: 1px solid var(--border-subtle);
-}
-
-.ev-bar-row {
-    display: grid;
-    grid-template-columns: 108px 1fr 94px;
-    align-items: center;
-    gap: 10px;
-    font-size: 12.5px;
-}
-
-.ev-bar-name {
-    color: var(--text-secondary);
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.ev-bar-track {
-    height: 9px;
-    border-radius: var(--radius-pill);
-    background: rgba(255, 255, 255, 0.06);
-    overflow: hidden;
-}
-
-.ev-bar-fill {
-    height: 100%;
-    border-radius: var(--radius-pill);
-    width: 0;
-    transition: width 0.55s var(--ease-spring);
-}
-
-.ev-bar-fill.orgo { background: linear-gradient(90deg, #ef4444, #f87171); }
-.ev-bar-fill.gata { background: linear-gradient(90deg, #d97706, #fbbf24); }
-
-.ev-bar-val {
-    font-family: var(--font-mono);
-    font-weight: 600;
-    text-align: right;
-    color: var(--text-primary);
-}
-
-/* ── Toolbar & Controls ── */
-.toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.seg-group {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px;
-    border-radius: var(--radius-sm);
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    gap: 2px;
-}
-
-.seg-btn {
-    appearance: none;
-    border: none;
-    background: transparent;
-    color: var(--text-secondary);
-    padding: 6px 11px;
-    border-radius: 6px;
-    font-size: 12.5px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.18s ease, color 0.18s ease;
-    white-space: nowrap;
-}
-
-.seg-btn:hover {
-    color: var(--text-primary);
-}
-
-.seg-btn.active {
-    background: var(--bg-surface-3);
-    color: var(--text-primary);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-}
-
-/* Accessible Switch */
-.fee-switch-wrap {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    padding: 5px 11px 5px 12px;
-    border-radius: var(--radius-sm);
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    cursor: pointer;
-    user-select: none;
-    font-size: 12.5px;
-    color: var(--text-secondary);
-    transition: border-color 0.18s ease, color 0.18s ease;
-}
-
-.fee-switch-wrap:hover {
-    border-color: var(--border-default);
-    color: var(--text-primary);
-}
-
-.switch-track {
-    position: relative;
-    width: 34px;
-    height: 19px;
-    border-radius: var(--radius-pill);
-    background: #2b354b;
-    transition: background 0.2s ease;
-    flex-shrink: 0;
-}
-
-.switch-thumb {
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 15px;
-    height: 15px;
-    border-radius: 50%;
-    background: #cbd5e1;
-    transition: transform 0.24s var(--ease-spring), background 0.2s ease;
-}
-
-.fee-switch-wrap[aria-checked="true"] .switch-track {
-    background: var(--accent-gold);
-}
-
-.fee-switch-wrap[aria-checked="true"] .switch-thumb {
-    transform: translateX(15px);
-    background: #0b0e14;
-}
-
-/* ── Modern Data Tables ── */
-.table-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    box-shadow: var(--shadow-card);
-}
-
-.table-scroll {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-}
-
-table.data-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13.5px;
-}
-
-.data-table th {
-    padding: 11px 14px;
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--text-muted);
-    text-align: right;
-    background: rgba(255, 255, 255, 0.02);
-    border-bottom: 1px solid var(--border-subtle);
-    white-space: nowrap;
-}
-
-.data-table th:first-child {
-    text-align: left;
-}
-
-.th-sub {
-    display: block;
-    font-size: 10.5px;
-    font-weight: 500;
-    color: var(--text-muted);
-    margin-top: 2px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-@media (min-width: 641px) {
-    .fuku-table { table-layout: fixed; }
-    .fuku-table th:nth-child(1) { width: 25%; }
-    .fuku-table th:nth-child(2) { width: 18.5%; }
-    .fuku-table th:nth-child(3) { width: 18.5%; }
-    .fuku-table th:nth-child(4) { width: 19%; }
-    .fuku-table th:nth-child(5) { width: 19%; }
-
-    .dogdra-table { table-layout: fixed; }
-    .dogdra-table th:nth-child(1) { width: 34%; }
-    .dogdra-table th:nth-child(2) { width: 28%; }
-    .dogdra-table th:nth-child(3) { width: 38%; }
-}
-
-.data-table td {
-    padding: 13px 14px;
-    text-align: right;
-    border-bottom: 1px solid var(--border-subtle);
-    vertical-align: middle;
-}
-
-.data-table tbody tr:last-child td {
-    border-bottom: none;
-}
-
-.data-table tbody tr {
-    transition: background 0.14s ease;
-}
-
-.data-table tbody tr:hover {
-    background: rgba(255, 255, 255, 0.028);
-}
-
-.data-table td:first-child {
-    text-align: left;
-}
-
-.row-title {
-    font-weight: 600;
-    color: var(--text-primary);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.row-sub {
-    font-size: 11.5px;
-    color: var(--text-muted);
-    margin-top: 2px;
-    font-weight: 400;
-}
-
-.continent-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    flex-shrink: 0;
-}
-.continent-dot.orgo { background: var(--accent-orgo); }
-.continent-dot.gata { background: var(--accent-gold); }
-
-.price-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 4px;
-    color: var(--text-primary);
-    text-decoration: none;
-    font-family: var(--font-mono);
-    font-weight: 500;
-    padding: 3px 6px;
-    margin: -3px -6px;
-    border-radius: 6px;
-    white-space: nowrap;
-    transition: background 0.15s ease, color 0.15s ease;
-}
-
-.price-link:hover {
-    background: rgba(255, 255, 255, 0.07);
-    color: #ffffff;
-}
-
-.price-link .ext-icon {
-    width: 12px;
-    height: 12px;
-    opacity: 0.35;
-    transition: opacity 0.15s ease, transform 0.15s ease;
-    flex-shrink: 0;
-}
-
-.price-link:hover .ext-icon {
-    opacity: 0.9;
-    transform: translate(1px, -1px);
-}
-
-.price-sub-note {
-    display: block;
-    font-family: var(--font-sans);
-    font-size: 11px;
-    color: var(--text-muted);
-    margin-top: 2px;
-}
-
-.price-mono {
-    font-family: var(--font-mono);
-    font-weight: 500;
-    white-space: nowrap;
-}
-
-.ev-highlight {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    color: var(--accent-gold);
-    white-space: nowrap;
-}
-
-.err-badge {
-    display: inline-block;
-    font-size: 11.5px;
-    font-weight: 600;
-    padding: 2px 8px;
-    border-radius: var(--radius-pill);
-    background: var(--accent-loss-soft);
-    color: #fda4af;
-    border: 1px solid var(--accent-loss-border);
-}
-
-/* ── Dogdra Specific ── */
-.dogdra-stepper-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.stepper-control {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-sm);
-    padding: 3px;
-}
-
-.step-btn {
-    width: 32px;
-    height: 32px;
-    border: none;
-    border-radius: 6px;
-    background: var(--bg-surface-2);
-    color: var(--text-primary);
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-    transition: background 0.15s ease, transform 0.1s ease;
-}
-
-.step-btn:hover { background: var(--bg-surface-3); }
-.step-btn:active { transform: scale(0.94); }
-.step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-
-.step-input {
-    width: 52px;
-    text-align: center;
-    border: none;
-    background: transparent;
-    font-family: var(--font-mono);
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--text-primary);
-    padding: 4px 0;
-    -moz-appearance: textfield;
-}
-
-.step-input::-webkit-outer-spin-button,
-.step-input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-}
-
-.step-unit {
-    font-size: 12.5px;
-    color: var(--text-secondary);
-    padding-right: 6px;
-}
-
-.kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-}
-
-.kpi-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    padding: 15px 16px;
-    box-shadow: var(--shadow-card);
-}
-
-.kpi-label {
-    font-size: 12px;
-    color: var(--text-secondary);
-    margin-bottom: 6px;
-}
-
-.kpi-value {
-    font-family: var(--font-mono);
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--text-primary);
-}
-
-.kpi-meta {
-    font-size: 11.5px;
-    color: var(--text-muted);
-    margin-top: 4px;
-}
-
-/* Range Bar (Low — Expected — High with Cost marker) */
-.range-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    padding: 16px 18px;
-    box-shadow: var(--shadow-card);
-}
-
-.range-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 14px;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.range-title {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-primary);
-}
-
-.range-legend {
-    font-size: 11.5px;
-    color: var(--text-muted);
-}
-
-.range-track-wrap {
-    position: relative;
-    height: 28px;
-    display: flex;
-    align-items: center;
-    margin: 4px 0 10px;
-}
-
-.range-track {
-    position: relative;
-    width: 100%;
-    height: 10px;
-    border-radius: var(--radius-pill);
-    background: rgba(255, 255, 255, 0.07);
-}
-
-.range-span {
-    position: absolute;
-    top: 0;
-    height: 100%;
-    border-radius: var(--radius-pill);
-    background: linear-gradient(90deg, rgba(251, 113, 133, 0.65), rgba(245, 185, 66, 0.78), rgba(52, 211, 153, 0.85));
-    transition: left 0.45s var(--ease-spring), width 0.45s var(--ease-spring);
-}
-
-.range-marker {
-    position: absolute;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    transition: left 0.45s var(--ease-spring);
-}
-
-.range-marker.ev-dot {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: #ffffff;
-    border: 3px solid var(--accent-profit);
-    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
-    z-index: 3;
-}
-
-.range-marker.cost-line {
-    width: 2.5px;
-    height: 22px;
-    border-radius: 2px;
-    background: var(--accent-gold);
-    box-shadow: 0 0 8px rgba(245, 185, 66, 0.7);
-    z-index: 2;
-}
-
-.range-stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    font-size: 12px;
-}
-
-.range-stat-item {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.range-stat-item:nth-child(2) { text-align: center; }
-.range-stat-item:nth-child(3) { text-align: right; }
-
-.range-stat-label {
-    font-size: 11px;
-    color: var(--text-muted);
-}
-
-.range-stat-val {
-    font-family: var(--font-mono);
-    font-weight: 600;
-    font-size: 13px;
-}
-
-/* ── Flower Tab ── */
-.filter-scroll {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.filter-pill {
-    appearance: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 30px;
-    padding: 0 6px 0 11px;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-surface);
-    color: var(--text-secondary);
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1;
-    cursor: pointer;
-    white-space: nowrap;
-    flex-shrink: 0;
-    transition: all 0.16s ease;
-}
-
-.filter-pill:hover {
-    border-color: var(--border-default);
-    color: var(--text-primary);
-}
-
-.filter-pill.active {
-    background: var(--bg-surface-3);
-    border-color: rgba(192, 132, 252, 0.5);
-    color: var(--text-primary);
-    box-shadow: 0 0 0 1px rgba(192, 132, 252, 0.18);
-}
-
-.filter-count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 18px;
-    min-width: 22px;
-    padding: 0 6px;
-    font-family: var(--font-sans);
-    font-variant-numeric: tabular-nums;
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1;
-    border-radius: var(--radius-pill);
-    background: rgba(255, 255, 255, 0.07);
-    color: var(--text-secondary);
-}
-
-.filter-pill.active .filter-count {
-    background: rgba(192, 132, 252, 0.22);
-    color: #e9d5ff;
-}
-
-.flower-controls {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.search-box {
-    position: relative;
-    flex: 1;
-    min-width: 180px;
-}
-
-.search-box svg {
-    position: absolute;
-    left: 11px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 15px;
-    height: 15px;
-    color: var(--text-muted);
-    pointer-events: none;
-}
-
-.search-input {
-    width: 100%;
-    padding: 8px 32px 8px 34px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-surface);
-    color: var(--text-primary);
-    font-size: 13px;
-    transition: border-color 0.18s ease, background 0.18s ease;
-}
-
-.search-input::placeholder { color: var(--text-muted); }
-.search-input:focus {
-    border-color: var(--border-strong);
-    background: var(--bg-surface-2);
-    outline: none;
-}
-
-.search-clear {
-    position: absolute;
-    right: 6px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 22px;
-    height: 22px;
-    border: none;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--text-secondary);
-    cursor: pointer;
-    display: none;
-    place-items: center;
-    font-size: 13px;
-    line-height: 1;
-}
-
-.search-clear.visible { display: grid; }
-.search-clear:hover { background: rgba(255, 255, 255, 0.15); color: var(--text-primary); }
-
-.sort-btn {
-    appearance: none;
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-surface);
-    color: var(--text-secondary);
-    padding: 7px 11px;
-    border-radius: var(--radius-sm);
-    font-size: 12.5px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    transition: all 0.16s ease;
-}
-
-.sort-btn:hover { color: var(--text-primary); border-color: var(--border-default); }
-.sort-btn.active { color: var(--text-primary); background: var(--bg-surface-3); border-color: var(--border-default); }
-
-.flower-name-cell {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-}
-
-.rank-pill {
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
-    font-family: var(--font-sans);
-    font-variant-numeric: tabular-nums;
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    color: var(--text-muted);
-    background: rgba(255, 255, 255, 0.04);
-}
-
-.rank-pill.r1 { background: rgba(245, 185, 66, 0.2); color: #fde047; border: 1px solid rgba(245, 185, 66, 0.45); }
-.rank-pill.r2 { background: rgba(203, 213, 225, 0.16); color: #e2e8f0; border: 1px solid rgba(203, 213, 225, 0.35); }
-.rank-pill.r3 { background: rgba(217, 119, 6, 0.2); color: #fdba74; border: 1px solid rgba(217, 119, 6, 0.4); }
-
-.flower-swatch {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    border: 1.5px solid rgba(255, 255, 255, 0.28);
-    flex-shrink: 0;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-}
-
-.flower-link {
-    color: var(--text-primary);
-    text-decoration: none;
-    font-weight: 500;
-    transition: color 0.15s ease;
-}
-
-.flower-link:hover {
-    color: #e9d5ff;
     text-decoration: underline;
-    text-underline-offset: 3px;
+    text-decoration-color: #6e6e6e;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
 }
+a:hover { text-decoration-color: currentColor; }
 
-.flower-row-top1 { background: rgba(245, 185, 66, 0.055); }
-.flower-row-top2 { background: rgba(203, 213, 225, 0.03); }
-.flower-row-top3 { background: rgba(217, 119, 6, 0.035); }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
-.net-chip {
-    display: inline-flex;
-    align-items: center;
-    font-family: var(--font-sans);
-    font-variant-numeric: tabular-nums;
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1.25;
-    margin-top: 3px;
-    padding: 2px 7px;
-    border-radius: 4px;
-}
-
-.net-chip.pos { background: var(--accent-profit-soft); color: #6ee7b7; }
-.net-chip.neg { background: var(--accent-loss-soft); color: #fda4af; }
-.net-chip.muted { background: transparent; color: var(--text-muted); padding: 0; font-weight: 500; }
-
-.empty-state {
-    padding: 36px 16px;
-    text-align: center;
-    color: var(--text-muted);
-    font-size: 13.5px;
-}
-
-/* ── Collapsible Info Accordion ── */
-details.info-accordion {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-}
-
-details.info-accordion summary {
-    list-style: none;
-    padding: 13px 16px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-secondary);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    user-select: none;
-    transition: color 0.15s ease, background 0.15s ease;
-}
-
-details.info-accordion summary::-webkit-details-marker { display: none; }
-
-details.info-accordion summary:hover {
-    color: var(--text-primary);
-    background: rgba(255, 255, 255, 0.02);
-}
-
-details.info-accordion summary .chevron {
+.icon {
     width: 16px;
     height: 16px;
-    transition: transform 0.25s var(--ease-spring);
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
-details.info-accordion[open] summary .chevron {
-    transform: rotate(180deg);
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
-.info-body {
-    padding: 0 16px 16px;
-    border-top: 1px solid var(--border-subtle);
-    font-size: 12.5px;
-    color: var(--text-secondary);
-    line-height: 1.7;
-}
+.gain { color: var(--gain); }
+.loss { color: var(--loss); }
+.note { font-size: 12px; line-height: 1.5; color: var(--text-3); }
 
-.info-body h3 {
-    font-size: 12.5px;
+.page { max-width: 1104px; margin: 0 auto; padding: 0 32px 48px; }
+
+/* ── ヘッダーとタブ ── */
+.top {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    padding: 16px 0;
+    margin-bottom: 16px;
+    background: var(--surface);
+}
+.top h1 { font-size: 16px; font-weight: 700; white-space: nowrap; }
+.tabs { display: flex; gap: 4px; }
+.tabs button {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 4px;
+    color: var(--text-2);
+    white-space: nowrap;
+    transition: background-color .14s ease-out, color .14s ease-out;
+}
+.tabs button:hover { background: var(--raised); color: var(--text); }
+.tabs button[aria-selected="true"] { background: var(--text); color: var(--ink); font-weight: 700; }
+.status { order: 1; margin-left: auto; font-size: 12px; color: var(--text-3); white-space: nowrap; }
+
+.notice { display: flex; gap: 8px; margin-bottom: 24px; color: var(--warning); }
+.notice .icon { margin-top: 3px; }
+
+.loading { padding: 48px 0; color: var(--text-2); }
+.loading button { display: block; margin-top: 16px; }
+
+/* ── 結論・図・表の並び ── */
+.split {
+    display: grid;
+    grid-template: "head fig" auto "list fig" 1fr / minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 48px;
+    align-items: start;
+}
+.split-head { grid-area: head; }
+.split-fig { grid-area: fig; }
+.split-list { grid-area: list; }
+
+h2 { font-size: 36px; line-height: 1.3; font-weight: 700; letter-spacing: -.01em; font-feature-settings: "palt" 1; }
+h2 span { display: inline-block; }
+h3 { font-size: 15px; font-weight: 700; }
+.lead { margin-top: 8px; font-size: 16px; color: var(--text-2); }
+.lead b { color: var(--text); font-weight: 700; }
+.result + .note { margin-top: 4px; }
+.result { margin-top: 8px; font-size: 36px; line-height: 1.25; font-weight: 700; }
+
+/* ── 操作部 ── */
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 24px 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 4px; }
+.button, .choices button {
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--text-2);
+    white-space: nowrap;
+    transition: border-color .14s ease-out, color .14s ease-out;
+}
+.button { border-color: var(--control); color: var(--text); }
+.button:hover, .choices button:hover { border-color: var(--text); color: var(--text); }
+.choices button[aria-pressed="true"] { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); color: var(--text); font-weight: 700; }
+.choices small { margin-left: 6px; font-size: 12px; font-weight: 500; color: var(--text-3); }
+
+.check { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; color: var(--text-2); cursor: pointer; }
+.check:hover { color: var(--text); }
+.check input { width: 18px; height: 18px; margin: 0; accent-color: var(--text); cursor: pointer; }
+
+.stepper { display: inline-flex; align-items: center; }
+.stepper button { width: 36px; height: 36px; border: 1px solid var(--control); border-radius: 4px; display: grid; place-items: center; }
+.stepper button:hover:enabled { border-color: var(--text); }
+.stepper button:disabled { border-color: var(--line); color: var(--control); cursor: default; }
+.stepper label { display: inline-flex; align-items: baseline; padding: 0 12px; }
+.stepper input {
+    width: 28px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    text-align: right;
+    font-size: 18px;
     font-weight: 700;
-    color: var(--text-primary);
-    margin: 14px 0 4px;
+    appearance: textfield;
+    -moz-appearance: textfield;
 }
+.stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.stepper span { margin-left: 4px; font-size: 12px; color: var(--text-2); }
 
-.info-body p { margin: 4px 0; }
-
-.info-body code {
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    background: var(--bg-surface-2);
-    border: 1px solid var(--border-subtle);
-    padding: 2px 6px;
-    border-radius: 5px;
-    color: #fdba74;
+/* ── ふくびき: 1〜3等を積んだ色帯 ── */
+.strips { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.strips figcaption { color: var(--text-2); padding-bottom: 12px; }
+.has-thin .strips figcaption { padding-bottom: 28px; }
+.strips figcaption b { display: block; font-size: 20px; line-height: 1.35; font-weight: 700; color: var(--text); }
+.stack { height: 336px; display: flex; flex-direction: column-reverse; }
+.stack div {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 12px;
+    border-radius: 2px;
+    border-top: 2px solid var(--surface);
+    background-clip: padding-box;
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1;
+    white-space: nowrap;
+    transition: height .28s var(--ease);
 }
+.stack .short { align-self: stretch; border: 1px dashed var(--control); border-radius: 2px; }
+.stack .thin { justify-content: flex-start; gap: 8px; padding: 0; color: var(--text); align-items: flex-start; }
+.stack .thin span { transform: translateY(-18px); font-size: 12px; }
+.stack .hide-label span { display: none; }
+#stack-orgo div:nth-child(1) { background-color: var(--orgo-1); }
+#stack-orgo div:nth-child(2) { background-color: var(--orgo-2); }
+#stack-orgo div:nth-child(3) { background-color: var(--orgo-3); }
+#stack-gata div:nth-child(1) { background-color: var(--gata-1); }
+#stack-gata div:nth-child(2) { background-color: var(--gata-2); }
+#stack-gata div:nth-child(3) { background-color: var(--gata-3); }
 
-.info-body a {
-    color: #93c5fd;
-    text-decoration: none;
-}
+/* ── 表 ── */
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px 0; border-top: 1px solid var(--line); text-align: right; vertical-align: top; font-weight: 500; }
+thead th { padding: 0 0 8px; border: 0; font-size: 12px; color: var(--text-3); }
+tr > :first-child { text-align: left; }
+tbody th { font-weight: 700; white-space: nowrap; }
+td b, .rows dd { font-size: 15px; font-weight: 700; }
+td small, .rows small { display: block; font-size: 12px; line-height: 1.5; font-weight: 500; color: var(--text-3); }
+.prizes td:last-child, .prizes th:last-child { width: 27%; }
 
-.info-body a:hover {
-    text-decoration: underline;
-    text-underline-offset: 2px;
-}
+.rows div { display: grid; grid-template-columns: 1fr auto; gap: 0 16px; padding: 10px 0; border-top: 1px solid var(--line); }
+.rows dt { color: var(--text-2); }
+.rows dd { text-align: right; }
 
-.meta-timestamp {
+/* ── ドグドラ: 幅が確率、高さが報酬 ── */
+.odds { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 288px; margin-top: 24px; border-bottom: 1px solid var(--control); }
+.odds div { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
+.odds i { display: block; }
+.odds .base { background: var(--neutral); }
+.odds .over { background: var(--gain); }
+.odds .under { border: 1px dashed var(--loss); border-bottom: 0; }
+.odds .cost { position: absolute; left: 0; right: 0; height: 2px; background: var(--text); }
+.odds p { position: absolute; left: 0; padding: 0 0 4px; font-size: 12px; line-height: 1.4; }
+.odds p.inside { padding: 4px 8px 0; }
+.odds-x { display: flex; gap: 2px; padding-top: 8px; font-size: 12px; line-height: 1.5; color: var(--text-2); white-space: nowrap; }
+.odds-x span { min-width: 0; }
+.odds-x b { display: block; font-size: 13px; font-weight: 700; color: var(--text); }
+.odds-x em { display: block; font-style: normal; }
+.odds-x span:last-child { display: flex; flex-direction: column; align-items: flex-end; }
+
+/* ── フラワー: 花の色の棒グラフと色見本の一覧 ── */
+.picked { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; min-height: 44px; }
+.picked a { font-size: 28px; line-height: 1.5; font-weight: 700; text-decoration-color: transparent; }
+.picked a:hover { text-decoration-color: currentColor; }
+.picked b { font-size: 18px; font-weight: 700; }
+.picked small { margin-left: auto; font-size: 13px; color: var(--text-3); }
+.spectrum { display: flex; align-items: flex-end; height: 180px; margin-top: 8px; touch-action: pan-y; }
+.spectrum i { flex: 1 1 0; min-width: 0; max-width: 40px; min-height: 2px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
+.spectrum.picking i { opacity: .4; }
+.spectrum.picking i.on { opacity: 1; }
+
+.flower-controls { margin: 12px 0 0; }
+.search {
+    flex: 1 1 220px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 8px;
-    flex-wrap: wrap;
-    font-size: 11.5px;
-    color: var(--text-muted);
-    padding: 0 2px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--control);
+    border-radius: 6px;
+    color: var(--text-3);
 }
+.search:focus-within { outline: 2px solid var(--text); outline-offset: 2px; }
+.search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--text); }
+.search input::placeholder { color: var(--text-3); opacity: 1; }
+.search input::-webkit-search-cancel-button { filter: grayscale(1) invert(1); }
+.sorts { display: flex; gap: 16px; }
+.sorts button { display: inline-flex; align-items: center; gap: 4px; height: 40px; color: var(--text-2); }
+.sorts button:hover { color: var(--text); }
+.sorts button[aria-pressed="true"] { color: var(--text); font-weight: 700; }
+.sorts .icon { visibility: hidden; }
+.sorts button[aria-pressed="true"] .icon { visibility: visible; }
+.sorts .asc .icon { transform: rotate(180deg); }
 
-/* ── Footer ── */
-.site-footer {
-    max-width: 840px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 14px 18px 28px;
-    border-top: 1px solid var(--border-subtle);
-    display: flex;
+.list-head { display: flex; justify-content: space-between; gap: 16px; margin: 24px 0 8px; }
+.flowers { list-style: none; columns: 2; column-gap: 48px; }
+.flowers li {
+    display: grid;
+    grid-template-columns: 48px 24px minmax(0, 1fr) auto;
+    gap: 0 12px;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    font-size: 12px;
-    color: var(--text-muted);
+    height: 48px;
+    padding-right: 8px;
+    break-inside: avoid;
+}
+.flowers li:hover { background: var(--raised); }
+.flowers i { align-self: stretch; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.flowers .rank { text-align: right; color: var(--text-3); }
+.flowers .top3 .rank { color: var(--text); font-weight: 700; }
+.flowers a { text-decoration-color: #5a5a5a; }
+.flowers a:hover { text-decoration-color: currentColor; }
+.flowers .price { text-align: right; line-height: 1.35; white-space: nowrap; }
+.flowers .price b { display: block; font-size: 15px; font-weight: 700; }
+.flowers .price small { font-size: 12px; color: var(--text-3); }
+.flowers .price .gain { color: var(--gain); }
+.flowers .price .loss { color: var(--loss); }
+.empty { padding: 32px 0; color: var(--text-2); }
+
+/* ── 説明とフッター ── */
+.about { margin-top: 48px; border-top: 1px solid var(--line); }
+.about summary { display: flex; align-items: center; gap: 8px; min-height: 48px; color: var(--text-2); cursor: pointer; list-style: none; }
+.about summary::-webkit-details-marker { display: none; }
+.about summary:hover { color: var(--text); }
+.about summary .icon { transition: transform .14s ease-out; }
+.about[open] summary .icon { transform: rotate(180deg); }
+.about div { max-width: 720px; padding-bottom: 16px; line-height: 1.75; color: var(--text-2); }
+.about h3 { margin-top: 24px; color: var(--text); }
+.about h3:first-child { margin-top: 8px; }
+.about p { margin-top: 4px; }
+.about code { font: inherit; color: var(--text); }
+
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--text-3); }
+footer div { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+
+/* ── 幅の狭い画面 ── */
+@media (max-width: 900px) {
+    .flowers { column-gap: 24px; }
+    .flowers li { grid-template-columns: 40px 22px minmax(0, 1fr) auto; gap: 0 10px; }
 }
 
-.footer-links {
-    display: inline-flex;
-    align-items: center;
-    gap: 14px;
+@media (max-width: 760px) {
+    .page { padding: 0 24px 32px; }
+    .top { display: contents; }
+    .top h1 { float: left; line-height: 24px; margin: 16px 0 12px; }
+    .status { float: right; line-height: 24px; margin: 16px 0 12px; }
+    .tabs { position: sticky; top: 0; z-index: 2; clear: both; padding: 4px 0; margin-bottom: 20px; background: var(--surface); }
+    .tabs button { flex: 1 1 auto; height: 44px; padding: 0 4px; }
+    .split { grid-template: "head" auto "fig" auto "list" auto / minmax(0, 1fr); }
+    .split-fig { margin-bottom: 32px; }
+    h2 { font-size: 28px; }
 }
 
-.footer-links a {
-    color: var(--text-secondary);
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    transition: color 0.15s ease;
-}
-
-.footer-links a:hover { color: var(--text-primary); }
-
-/* ── Mobile Responsive ── */
 @media (max-width: 640px) {
-    /* ふくびき比較テーブルをスマホ幅では大陸ごとの2カードに変形して切れ・縦折り返しを防止 */
-    .fuku-table thead {
-        display: none;
-    }
-    .fuku-table,
-    .fuku-table tbody {
-        display: block;
-        width: 100%;
-    }
-    .fuku-table tbody tr {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px 12px;
-        padding: 14px;
-        border-bottom: 1px solid var(--border-subtle);
-    }
-    .fuku-table tbody tr:last-child {
-        border-bottom: none;
-    }
-    .fuku-table tbody td {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        text-align: left;
-        padding: 0;
-        border-bottom: none;
-        min-width: 0;
-    }
-    .fuku-table tbody td:first-child {
-        grid-column: 1 / -1;
-        padding-bottom: 8px;
-        border-bottom: 1px solid var(--border-subtle);
-    }
-    .fuku-table tbody td[data-label]::before {
-        content: attr(data-label);
-        font-family: var(--font-sans);
-        font-size: 11px;
-        font-weight: 500;
-        color: var(--text-muted);
-        margin-bottom: 3px;
-        white-space: nowrap;
-    }
-    .fuku-table .price-link {
-        justify-content: flex-start;
-        margin: 0;
-        padding: 0;
-    }
+    .flowers { columns: 1; }
 }
 
-@media (max-width: 600px) {
-    .app-shell { padding: 14px 12px 32px; gap: 14px; }
-    .brand-text h1 { font-size: 16.5px; }
-    .tab-btn { font-size: 12px; padding: 9px 6px; gap: 5px; }
-    .tab-btn svg { width: 14px; height: 14px; }
-    .verdict-hero { padding: 16px; }
-    .verdict-title { font-size: 17px; }
-    .verdict-kpi { text-align: left; }
-    .verdict-kpi-value { font-size: 22px; }
-    .ev-bar-row { grid-template-columns: 88px 1fr 82px; font-size: 12px; }
-    .kpi-grid { grid-template-columns: 1fr; }
-    .kpi-value { font-size: 18px; }
-    .data-table th, .data-table td { padding: 10px 9px; font-size: 12.5px; }
-    .fuku-table tbody td { padding: 0; }
-    .fuku-table tbody td:first-child { padding-bottom: 8px; }
-    .search-box { flex: 1 1 100%; }
-    .range-stats { font-size: 11px; }
-    .range-stat-val { font-size: 12px; }
-    .site-footer { justify-content: center; text-align: center; }
+@media (max-width: 480px) {
+    .page { padding: 0 16px 32px; }
+    .tabs { gap: 2px; }
+    .tabs button { font-size: 13px; }
+    h2 { font-size: 24px; line-height: 1.35; }
+    .result { font-size: 28px; }
+    .choices button, .button, .stepper button, .stepper input { height: 44px; }
+    .stepper button { width: 44px; }
+    .check { min-height: 44px; }
+    .stack { height: 288px; }
+    .stack div { padding: 0 8px; font-size: 12px; }
+    .odds { height: 232px; }
+    .picked a { font-size: 22px; }
+    .picked b { font-size: 16px; }
+    .picked small { width: 100%; margin: 0; }
+    .spectrum { height: 140px; }
+    .search { flex-basis: 100%; height: 44px; }
+    .search input, .stepper input { font-size: 16px; }
+    .sorts button { height: 44px; }
+    .flower-controls { gap: 8px 16px; }
+    .flowers li { height: 52px; }
+    footer a, .about p a { padding: 4px 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-    }
+    *, *::before, *::after { transition-duration: .01ms !important; }
 }
 </style>
 </head>
 <body>
 
-<div class="app-shell">
-    <!-- Top Header -->
-    <header class="app-header">
-        <div class="brand">
-            <div class="brand-mark" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="9"/>
-                    <path d="M12 7v10"/>
-                    <path d="M9.5 9.5c0-1.1 1.1-2 2.5-2s2.5.9 2.5 2-1.1 2-2.5 2-2.5.9-2.5 2 1.1 2 2.5 2 2.5-.9 2.5-2"/>
-                </svg>
-            </div>
-            <div class="brand-text">
-                <h1>DQX 金策期待値計算</h1>
-                <p>ふくびき・ドグドラ・レア花 相場ダッシュボード</p>
-            </div>
-        </div>
-        <div id="freshness-pill" class="freshness-pill" title="データ最終更新日時">
-            <span class="freshness-dot" aria-hidden="true"></span>
-            <span id="freshness-text">読み込み中...</span>
+<svg hidden>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19L12 4Z"/><path d="M12 10v4.5"/><path d="M12 17.2v.1"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+</svg>
+
+<div class="page">
+    <header class="top">
+        <h1>DQX 金策期待値計算</h1>
+        <p id="status" class="status"></p>
+        <div class="tabs" role="tablist" aria-label="計算の種類">
+            <button type="button" role="tab" id="tab-btn-fukubiki" data-tab="fukubiki" aria-selected="true" aria-controls="tab-fukubiki">ふくびき比較</button>
+            <button type="button" role="tab" id="tab-btn-dogdra" data-tab="dogdra" aria-selected="false" aria-controls="tab-dogdra">ドグドラ持ち寄り</button>
+            <button type="button" role="tab" id="tab-btn-flower" data-tab="flower" aria-selected="false" aria-controls="tab-flower">フラワー相場</button>
         </div>
     </header>
 
-    <!-- Sticky Tab Navigation -->
-    <nav class="nav-sticky" aria-label="計算ツール切替">
-        <div class="tab-rail" role="tablist" id="tab-rail">
-            <div class="tab-indicator" id="tab-indicator" aria-hidden="true"></div>
-            <button type="button" class="tab-btn" role="tab" id="tab-btn-fukubiki" data-tab="fukubiki" aria-selected="true" aria-controls="tab-fukubiki">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
-                    <path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>
-                </svg>
-                <span>ふくびき比較</span>
-            </button>
-            <button type="button" class="tab-btn" role="tab" id="tab-btn-dogdra" data-tab="dogdra" aria-selected="false" aria-controls="tab-dogdra">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polygon points="12 2 19 9 12 22 5 9 12 2"/>
-                    <path d="M5 9h14"/>
-                </svg>
-                <span>ドグドラ持ち寄り</span>
-            </button>
-            <button type="button" class="tab-btn" role="tab" id="tab-btn-flower" data-tab="flower" aria-selected="false" aria-controls="tab-flower">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="3"/>
-                    <path d="M12 2a3 3 0 0 1 3 3c0 1.4-.9 2.6-2 3 .9-.6 2.3-.7 3.5 0a3 3 0 0 1 0 5.2c-1.2.7-2.6.6-3.5 0 1.1.4 2 1.6 2 3a3 3 0 0 1-6 0c0-1.4.9-2.6 2-3-.9.6-2.3.7-3.5 0a3 3 0 0 1 0-5.2c1.2-.7 2.6-.6 3.5 0-1.1-.4-2-1.6-2-3a3 3 0 0 1 3-3Z"/>
-                </svg>
-                <span>フラワー相場</span>
-            </button>
-        </div>
-    </nav>
+    <p id="notice" class="notice" role="status" hidden><svg class="icon" aria-hidden="true"><use href="#i-warn"/></svg><span id="notice-text"></span></p>
 
-    <!-- Loading Card -->
-    <div id="loading" class="loading-card" role="status">
-        <div class="spinner" aria-hidden="true"></div>
-        <div>相場データを読み込み中...</div>
+    <div id="loading" class="loading" role="status">
+        <p id="loading-text">相場を読み込んでいます</p>
+        <button type="button" id="retry" class="button" hidden>もう一度読み込む</button>
     </div>
 
-    <!-- Main Content Container -->
-    <main id="main-app" style="display:none;">
+    <main id="main" hidden>
 
-        <!-- ==================== 1. ふくびき比較 ==================== -->
-        <section id="tab-fukubiki" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-fukubiki">
-            <div id="fuku-error-banner" class="error-banner" role="alert">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-                <span>一部の価格データを取得できませんでした。時間をおいて再度確認してください。</span>
-            </div>
-
-            <!-- Verdict Hero -->
-            <div id="fuku-verdict-card" class="verdict-hero even">
-                <div class="verdict-top">
-                    <div>
-                        <div id="fuku-verdict-badge" class="verdict-badge">判定</div>
-                        <h2 id="fuku-verdict-title" class="verdict-title">─</h2>
-                        <p id="fuku-verdict-sub" class="verdict-sub">─</p>
-                    </div>
-                    <div class="verdict-kpi">
-                        <div id="fuku-kpi-label" class="verdict-kpi-label">100回あたりの差額</div>
-                        <div id="fuku-kpi-value" class="verdict-kpi-value num">─</div>
+        <!-- ふくびき比較 -->
+        <section id="tab-fukubiki" role="tabpanel" aria-labelledby="tab-btn-fukubiki">
+            <div class="split">
+                <div class="split-head">
+                    <h2 id="fuku-title"></h2>
+                    <p id="fuku-lead" class="lead"></p>
+                    <div class="controls">
+                        <div class="choices" role="group" aria-label="引く回数">
+                            <button type="button" data-pulls="1" aria-pressed="false">1回</button>
+                            <button type="button" data-pulls="100" aria-pressed="true">100回</button>
+                            <button type="button" data-pulls="1000" aria-pressed="false">1,000回</button>
+                        </div>
+                        <label class="check"><input type="checkbox" class="js-fee">バザー手数料5%を引く</label>
                     </div>
                 </div>
-                <div class="ev-bars">
-                    <div class="ev-bar-row">
-                        <span class="ev-bar-name">オーグリード</span>
-                        <div class="ev-bar-track"><div id="bar-orgo" class="ev-bar-fill orgo"></div></div>
-                        <span id="bar-orgo-val" class="ev-bar-val num">─</span>
-                    </div>
-                    <div class="ev-bar-row">
-                        <span class="ev-bar-name">ドワチャッカ</span>
-                        <div class="ev-bar-track"><div id="bar-gata" class="ev-bar-fill gata"></div></div>
-                        <span id="bar-gata-val" class="ev-bar-val num">─</span>
+                <div class="split-fig" id="fuku-fig">
+                    <h3 id="fuku-fig-title"></h3>
+                    <p class="note">1〜3等の当たり分</p>
+                    <div class="strips">
+                        <figure><figcaption>オーグリード<b id="ev-orgo"></b></figcaption><div class="stack" id="stack-orgo"></div></figure>
+                        <figure><figcaption>ドワチャッカ<b id="ev-gata"></b></figcaption><div class="stack" id="stack-gata"></div></figure>
                     </div>
                 </div>
-            </div>
-
-            <!-- Controls -->
-            <div class="toolbar">
-                <div class="seg-group" role="group" aria-label="換算回数">
-                    <button type="button" class="seg-btn" data-pulls="1">1回</button>
-                    <button type="button" class="seg-btn active" data-pulls="100">100回</button>
-                    <button type="button" class="seg-btn" data-pulls="1000">1,000回</button>
-                </div>
-                <button type="button" class="fee-switch-wrap js-fee-switch" role="switch" aria-checked="true">
-                    <span>バザー手数料 5% 控除</span>
-                    <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-                </button>
-            </div>
-
-            <!-- Price Breakdown Table -->
-            <div class="table-card">
-                <div class="table-scroll">
-                    <table class="data-table fuku-table">
-                        <thead>
-                            <tr>
-                                <th>大陸</th>
-                                <th id="th-prize-1">1等価格</th>
-                                <th id="th-prize-2">2等価格</th>
-                                <th id="th-prize-3">3等価格</th>
-                                <th id="th-fuku-ev">期待値 / 1回</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>
-                                    <div class="row-title"><span class="continent-dot orgo"></span>オーグリード</div>
-                                    <div id="orgo-mode-sub" class="row-sub">7日間平均（手数料5%控除）</div>
-                                </td>
-                                <td id="o1" data-label="1等価格">─</td>
-                                <td id="o2" data-label="2等価格">─</td>
-                                <td id="o3" data-label="3等価格">─</td>
-                                <td id="o-score" class="num" data-label="期待値">─</td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="row-title"><span class="continent-dot gata"></span>ドワチャッカ</div>
-                                    <div class="row-sub">店売り固定（手数料なし）</div>
-                                </td>
-                                <td id="g1" class="price-mono num" data-label="1等価格">─</td>
-                                <td id="g2" class="price-mono num" data-label="2等価格">─</td>
-                                <td id="g3" class="price-mono num" data-label="3等価格">─</td>
-                                <td id="g-score" class="num" data-label="期待値">─</td>
-                            </tr>
-                        </tbody>
+                <div class="split-list">
+                    <table class="prizes">
+                        <thead><tr><th scope="col">景品</th><th scope="col">オーグリード（7日間平均）</th><th scope="col">ドワチャッカ</th></tr></thead>
+                        <tbody id="prize-rows"></tbody>
                     </table>
                 </div>
             </div>
-
-            <div class="meta-timestamp">
-                <span>価格クリックで DQX相場情報サイトの詳細ページを開きます</span>
-                <span class="num">最終更新: <strong id="fuku-update-time">─</strong></span>
-            </div>
-
-            <details class="info-accordion">
-                <summary>
-                    <span>計算式・データ引用元・その他</span>
-                    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-                </summary>
-                <div class="info-body">
+            <details class="about">
+                <summary><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg>計算式・データ引用元・その他</summary>
+                <div>
                     <h3>計算式について</h3>
                     <p>1〜3等の景品価格をそれぞれ <code>x, y, z</code> とし、通常時の当選確率（1等: 0.16% / 2等: 0.24% / 3等: 0.32%）を乗じた <code>0.0016x + 0.0024y + 0.0032z</code> を1回あたりの期待値（1〜3等分のみ）として計算しています。チャンスモード・4等以下の共通景品は考慮していません。</p>
-                    <p>「バザー手数料 5% 控除」が ON の場合、バザー売却前提のオーグリード期待値に <code>× 0.95</code> を適用します。ドワチャッカは店売り固定（1等: 297,000G / 2等: 150,000G / 3等: 80,000G）のため、手数料なしで常に <code>1,091.2 G</code> / 1回です。</p>
-                    <p>100回換算の期待値差が <code>5,000 G</code> 未満の場合は「ほぼ同等」と判定しています。</p>
+                    <p>「バザー手数料5%を引く」を選ぶと、バザー売却前提のオーグリード期待値に <code>× 0.95</code> を適用します。ドワチャッカは店売り固定（1等: 297,000 G / 2等: 150,000 G / 3等: 80,000 G）のため、手数料なしで常に <code>1,091.2 G</code> / 1回です。</p>
+                    <p>100回換算の期待値差が <code>5,000 G</code> 未満の場合は「ほぼ同じ」と判定しています。</p>
                     <h3>データ引用元</h3>
                     <p>オーグリードの相場は <a href="https://dqx-souba.game-blog.app" target="_blank" rel="noopener">DQX相場情報サイト</a> の7日間平均価格を取得しています。</p>
                     <h3>面白いダジャレ</h3>
@@ -1595,209 +457,108 @@ details.info-accordion[open] summary .chevron {
             </details>
         </section>
 
-        <!-- ==================== 2. ドグドラ持ち寄り ==================== -->
-        <section id="tab-dogdra" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-dogdra">
-            <div id="dogdra-error-banner" class="error-banner" role="alert">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-                <span>一部の価格データを取得できませんでした。時間をおいて再度確認してください。</span>
-            </div>
-
-            <!-- Verdict Hero -->
-            <div id="dogdra-verdict-card" class="verdict-hero even">
-                <div class="verdict-top">
-                    <div>
-                        <div id="dogdra-verdict-badge" class="verdict-badge">収支予測</div>
-                        <h2 id="dogdra-verdict-title" class="verdict-title">─</h2>
-                        <p id="dogdra-verdict-sub" class="verdict-sub">─</p>
-                    </div>
-                    <div class="verdict-kpi">
-                        <div id="dogdra-kpi-label" class="verdict-kpi-label">1人あたり期待収支</div>
-                        <div id="dogdra-kpi-value" class="verdict-kpi-value num">─</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Lap Stepper & Presets -->
-            <div class="dogdra-stepper-bar">
-                <div class="stepper-control" aria-label="周数の調整">
-                    <button type="button" class="step-btn" id="laps-dec" aria-label="周数を1減らす">−</button>
-                    <input type="number" id="dogdra-laps" class="step-input num" value="1" min="1" max="99" inputmode="numeric" aria-label="周数">
-                    <span class="step-unit">周</span>
-                    <button type="button" class="step-btn" id="laps-inc" aria-label="周数を1増やす">+</button>
-                </div>
-                <div class="seg-group" role="group" aria-label="周数プリセット">
-                    <button type="button" class="seg-btn active" data-laps="1">1周 (4戦)</button>
-                    <button type="button" class="seg-btn" data-laps="2">2周 (8戦)</button>
-                    <button type="button" class="seg-btn" data-laps="3">3周 (12戦)</button>
-                    <button type="button" class="seg-btn" data-laps="5">5周 (20戦)</button>
-                </div>
-            </div>
-
-            <!-- Primary KPIs -->
-            <div class="kpi-grid">
-                <div class="kpi-card">
-                    <div class="kpi-label">1人あたりコスト（魔因細胞）</div>
-                    <div id="dd-cost" class="kpi-value num">─</div>
-                    <div id="dd-cost-meta" class="kpi-meta num">─</div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-label">1人あたり期待報酬（手数料5%控除後）</div>
-                    <div id="dd-reward" class="kpi-value num">─</div>
-                    <div id="dd-reward-meta" class="kpi-meta num">─</div>
-                </div>
-            </div>
-
-            <!-- Outcome Range Bar -->
-            <div class="range-card">
-                <div class="range-header">
-                    <span class="range-title">報酬レンジと損益分岐ライン</span>
-                    <span class="range-legend">縦線＝コスト / 白点＝期待報酬</span>
-                </div>
-                <div class="range-track-wrap" aria-hidden="true">
-                    <div class="range-track">
-                        <div id="dd-range-span" class="range-span"></div>
-                        <div id="dd-marker-cost" class="range-marker cost-line" title="1人あたりコスト"></div>
-                        <div id="dd-marker-ev" class="range-marker ev-dot" title="期待報酬"></div>
+        <!-- ドグドラ持ち寄り -->
+        <section id="tab-dogdra" role="tabpanel" aria-labelledby="tab-btn-dogdra" hidden>
+            <div class="split">
+                <div class="split-head">
+                    <h2 id="dd-title"></h2>
+                    <p id="dd-result" class="result"></p>
+                    <p id="dd-note" class="note"></p>
+                    <div class="controls">
+                        <div class="stepper">
+                            <button type="button" id="laps-dec" aria-label="周数を1減らす"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
+                            <label><input type="number" id="laps" value="1" min="1" max="99" inputmode="numeric" aria-label="周数"><span>周</span></label>
+                            <button type="button" id="laps-inc" aria-label="周数を1増やす"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+                        </div>
+                        <div class="choices" role="group" aria-label="周数の候補">
+                            <button type="button" data-laps="1" aria-pressed="true">1周</button>
+                            <button type="button" data-laps="2" aria-pressed="false">2周</button>
+                            <button type="button" data-laps="3" aria-pressed="false">3周</button>
+                            <button type="button" data-laps="5" aria-pressed="false">5周</button>
+                        </div>
                     </div>
                 </div>
-                <div class="range-stats">
-                    <div class="range-stat-item">
-                        <span class="range-stat-label">下振れ（砕片45×全戦）</span>
-                        <span id="dd-low" class="range-stat-val num">─</span>
-                    </div>
-                    <div class="range-stat-item">
-                        <span class="range-stat-label">期待報酬</span>
-                        <span id="dd-mid" class="range-stat-val num" style="color:var(--accent-profit);">─</span>
-                    </div>
-                    <div class="range-stat-item">
-                        <span class="range-stat-label">上振れ（核×全戦）</span>
-                        <span id="dd-high" class="range-stat-val num">─</span>
-                    </div>
+                <div class="split-fig" id="dd-fig">
+                    <h3>1戦で出る報酬</h3>
+                    <p class="note">幅が確率、高さが手数料5%を引いた報酬額</p>
+                    <div class="odds" id="odds" aria-hidden="true"></div>
+                    <div class="odds-x" id="odds-x"></div>
+                </div>
+                <div class="split-list">
+                    <dl class="rows">
+                        <div><dt>コスト<small id="dd-cost-note"></small></dt><dd id="dd-cost"></dd></div>
+                        <div><dt>期待報酬<small id="dd-reward-note"></small></dt><dd id="dd-reward"></dd></div>
+                        <div><dt>黒字になる確率<small id="dd-chance-note"></small></dt><dd id="dd-chance"></dd></div>
+                    </dl>
                 </div>
             </div>
-
-            <!-- Material Table -->
-            <div class="table-card">
-                <div class="table-scroll">
-                    <table class="data-table dogdra-table">
-                        <thead>
-                            <tr>
-                                <th>アイテム</th>
-                                <th>7日間平均相場</th>
-                                <th>換算・内訳</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>
-                                    <div class="row-title">魔因細胞</div>
-                                    <div class="row-sub">1人 30個 / 周</div>
-                                </td>
-                                <td id="dd-cell-price">─</td>
-                                <td id="dd-cell-total" class="price-mono num" style="color:var(--text-secondary);">─</td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="row-title">輝晶の砕片</div>
-                                    <div class="row-sub">核 = 砕片99個換算</div>
-                                </td>
-                                <td id="dd-shard-price">─</td>
-                                <td id="dd-shard-total" class="price-mono num" style="color:var(--text-secondary);">─</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="meta-timestamp">
-                <span>4人持ち寄り・1周あたり4戦前提</span>
-                <span class="num">最終更新: <strong id="dogdra-update-time">─</strong></span>
-            </div>
-
-            <details class="info-accordion">
-                <summary>
-                    <span>計算式・データ引用元</span>
-                    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-                </summary>
-                <div class="info-body">
+            <details class="about">
+                <summary><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg>計算式・データ引用元</summary>
+                <div>
                     <h3>計算式について</h3>
                     <p>4人持ち寄りで1周4戦を前提としています。1人あたり魔因細胞30個／周が持ち寄りコストです。ドロップは砕片45個（45%）/ 砕片75個（45%）/ 輝晶核1個（10%）の3パターン（推定確率）で、輝晶核は砕片99個換算で計算しています。</p>
                     <p>1戦あたりの期待砕片数 = <code>0.45×45 + 0.45×75 + 0.10×99 = 63.9個</code>。バザー手数料5%を差し引いた <code>63.9 × 砕片価格 × 0.95 × 4戦 × 周数</code> が期待報酬です。</p>
+                    <p>黒字になる確率は、各戦のドロップが互いに影響しないものとして、手数料5%を引いた報酬がコスト以上になる組み合わせの確率を合計しています。</p>
                     <h3>データ引用元</h3>
                     <p>魔因細胞・輝晶の砕片の相場は <a href="https://dqx-souba.game-blog.app" target="_blank" rel="noopener">DQX相場情報サイト</a> の7日間平均価格を取得しています。</p>
                 </div>
             </details>
         </section>
 
-        <!-- ==================== 3. フラワー相場 ==================== -->
-        <section id="tab-flower" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-flower">
-            <div id="flower-error-banner" class="error-banner" role="alert">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-                <span>一部のフラワー価格データを取得できませんでした。該当アイテムは末尾に「取得失敗」と表示されます。</span>
+        <!-- フラワー相場 -->
+        <section id="tab-flower" role="tabpanel" aria-labelledby="tab-btn-flower" hidden>
+            <div id="flower-chart">
+                <div class="picked" id="picked"></div>
+                <div class="spectrum" id="spectrum" aria-hidden="true"></div>
             </div>
-
-            <!-- Category Filter Pills -->
-            <div id="flower-filter-bar" class="filter-scroll" role="group" aria-label="入手経路フィルタ"></div>
-
-            <!-- Search + Sort + Fee Controls -->
-            <div class="flower-controls">
-                <div class="search-box">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input type="search" id="flower-search" class="search-input" placeholder="フラワー名で検索（例: しっこく）" autocomplete="off">
-                    <button type="button" id="flower-search-clear" class="search-clear" aria-label="検索をクリア">×</button>
+            <div class="controls flower-controls">
+                <div class="choices" id="flower-cats" role="group" aria-label="入手方法"></div>
+            </div>
+            <div class="controls flower-controls">
+                <label class="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="flower-search" placeholder="花の名前で絞り込む" aria-label="花の名前で絞り込む" autocomplete="off"></label>
+                <div class="sorts" role="group" aria-label="並び順">
+                    <button type="button" data-sort="price">価格<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
+                    <button type="button" data-sort="name">名前<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
                 </div>
-                <button type="button" class="sort-btn active" id="sort-price-btn" data-sort="price">
-                    <span>価格</span>
-                    <span id="sort-arrow-price">↓</span>
-                </button>
-                <button type="button" class="sort-btn" id="sort-name-btn" data-sort="name">
-                    <span>名前</span>
-                    <span id="sort-arrow-name">↕</span>
-                </button>
-                <button type="button" class="fee-switch-wrap js-fee-switch" role="switch" aria-checked="true">
-                    <span>手数料5%控除</span>
-                    <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-                </button>
+                <label class="check"><input type="checkbox" class="js-fee">バザー手数料5%を引く</label>
             </div>
-
-            <!-- Flower Table -->
-            <div class="table-card">
-                <div class="table-scroll">
-                    <table class="data-table" id="flower-table">
-                        <thead>
-                            <tr>
-                                <th>順位 / フラワー名</th>
-                                <th id="flower-price-th">バザー相場（7日平均）</th>
-                            </tr>
-                        </thead>
-                        <tbody id="flower-tbody"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="meta-timestamp">
-                <span id="flower-summary-count" class="num">─</span>
-                <span class="num">最終更新: <strong id="flower-update-time">─</strong></span>
-            </div>
+            <div class="list-head note"><span id="flower-count" role="status"></span><span id="flower-legend"></span></div>
+            <ol class="flowers" id="flower-list"></ol>
+            <p class="empty" id="flower-empty" hidden>この条件に合う花はありません。</p>
         </section>
 
     </main>
-</div>
 
-<footer class="site-footer">
-    <span>&copy; 2026 tksalt</span>
-    <div class="footer-links">
-        <a href="https://dqx-souba.game-blog.app" target="_blank" rel="noopener">引用元: DQX相場情報サイト</a>
-        <a href="https://github.com/salty524/org-vs-dwa" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://x.com/intent/post?text=DQX%20%E9%87%91%E7%AD%96%E6%9C%9F%E5%BE%85%E5%80%A4%E8%A8%88%E7%AE%97%0Ahttps%3A%2F%2Fsalty524.github.io%2Forg-vs-dwa%2F" target="_blank" rel="noopener">Xでシェア</a>
-    </div>
-</footer>
+    <footer>
+        <span>&copy; 2026 tksalt</span>
+        <div>
+            <a href="https://dqx-souba.game-blog.app" target="_blank" rel="noopener">引用元: DQX相場情報サイト</a>
+            <a href="https://github.com/salty524/org-vs-dwa" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://x.com/intent/post?text=DQX%20%E9%87%91%E7%AD%96%E6%9C%9F%E5%BE%85%E5%80%A4%E8%A8%88%E7%AE%97%0Ahttps%3A%2F%2Fsalty524.github.io%2Forg-vs-dwa%2F" target="_blank" rel="noopener">Xでシェア</a>
+        </div>
+    </footer>
+</div>
 
 <script>
 (() => {
     'use strict';
 
     const TABS = ['fukubiki', 'dogdra', 'flower'];
+    const PRIZES = [
+        { key: 'x', label: '1等', rate: 0.0016 },
+        { key: 'y', label: '2等', rate: 0.0024 },
+        { key: 'z', label: '3等', rate: 0.0032 },
+    ];
+    // ドグドラ1戦のドロップ（推定確率）。輝晶核は砕片99個換算
+    const DROPS = [
+        { label: '砕片45個', shards: 45, percent: 45 },
+        { label: '砕片75個', shards: 75, percent: 45 },
+        { label: '輝晶核', shards: 99, percent: 10 },
+    ];
+    const FEE = 0.95;
+    const TICKET_COST = 10000;
+    const DREAM_FRAGMENTS = 5;
+
     const DEFAULT_URLS = {
         aucland: {
             x: 'https://dqx-souba.game-blog.app/item/detail/6a6c1abcdf7f8ffc7562b9d7',
@@ -1883,791 +644,479 @@ details.info-accordion[open] summary .chevron {
 
     const state = {
         data: null,
-        activeTab: 'fukubiki',
+        tab: 'fukubiki',
         pulls: 100,
         laps: 1,
-        bazaarFee: loadBoolPref('dqx_bazaar_fee', true),
-        flowerFilter: 'all',
-        flowerSearch: '',
-        flowerSortKey: 'price',
-        flowerSortDir: -1, // default: price desc
-        verdictGlow: {
-            fukubiki: 'gata',
-            dogdra: 'profit',
-            flower: 'flower',
-        },
+        fee: loadFee(),
+        cat: 'all',
+        query: '',
+        sortKey: 'price',
+        sortDir: -1,
+        rows: [],
     };
 
-    function loadBoolPref(key, fallback) {
+    /* ── 共通 ── */
+    const $ = id => document.getElementById(id);
+    const has = v => v !== null && v !== undefined;
+    const num = v => Math.round(v).toLocaleString('ja-JP');
+    const gold = v => `${num(v)} G`;
+    const signed = v => `${v >= 0 ? '+' : '−'}${num(Math.abs(v))}`;
+
+    function el(tag, props = {}, ...children) {
+        const node = Object.assign(document.createElement(tag), props);
+        node.append(...children.filter(c => c !== null && c !== ''));
+        return node;
+    }
+
+    // 見出しは文節の切れ目でだけ改行させる
+    function setTitle(id, ...phrases) {
+        $(id).replaceChildren(...phrases.map(textContent => el('span', { textContent })));
+    }
+
+    function priceLink(url, text) {
+        return el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: text });
+    }
+
+    function loadFee() {
         try {
-            const v = localStorage.getItem(key);
-            if (v === 'true') return true;
-            if (v === 'false') return false;
+            const v = localStorage.getItem('dqx_bazaar_fee');
+            if (v === 'true' || v === 'false') return v === 'true';
         } catch (_) {}
-        return fallback;
+        return true;
     }
 
-    function saveBoolPref(key, val) {
-        try { localStorage.setItem(key, String(val)); } catch (_) {}
+    function saveFee(v) {
+        try { localStorage.setItem('dqx_bazaar_fee', String(v)); } catch (_) {}
     }
 
-    function createExtIcon() {
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('viewBox', '0 0 24 24');
-        svg.setAttribute('fill', 'none');
-        svg.setAttribute('stroke', 'currentColor');
-        svg.setAttribute('stroke-width', '2');
-        svg.setAttribute('stroke-linecap', 'round');
-        svg.setAttribute('stroke-linejoin', 'round');
-        svg.setAttribute('class', 'ext-icon');
-        svg.setAttribute('aria-hidden', 'true');
-        const p1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        p1.setAttribute('d', 'M7 17 17 7');
-        const p2 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        p2.setAttribute('d', 'M7 7h10v10');
-        svg.append(p1, p2);
-        return svg;
-    }
-
-    function buildPriceLinkCell(td, price, url, subNote) {
-        td.textContent = '';
-        if (price === null || price === undefined) {
-            const badge = document.createElement('span');
-            badge.className = 'err-badge';
-            badge.textContent = '取得失敗';
-            td.appendChild(badge);
-            return;
-        }
-        const a = document.createElement('a');
-        a.className = 'price-link num';
-        a.href = url;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.textContent = price.toLocaleString('ja-JP') + ' G';
-        a.appendChild(createExtIcon());
-        td.appendChild(a);
-
-        if (subNote) {
-            const note = document.createElement('span');
-            note.className = 'price-sub-note num';
-            note.textContent = subNote;
-            td.appendChild(note);
-        }
-    }
+    /* ── 更新状況 ── */
+    const jst = new Intl.DateTimeFormat('ja-JP', {
+        timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    });
 
     function parseTimestamp(str) {
-        if (!str || typeof str !== 'string') return null;
-        const m = str.match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
-        if (!m) return null;
-        return new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6] || '00'}+09:00`);
+        const m = typeof str === 'string' && str.match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
+        return m ? new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6] || '00'}+09:00`) : null;
     }
 
-    function updateFreshnessPill(data) {
-        const pill = document.getElementById('freshness-pill');
-        const textEl = document.getElementById('freshness-text');
-        const candidates = [
-            data.updated_at,
-            data.dogdra && data.dogdra.updated_at,
-            data.flower && data.flower.updated_at,
-        ].map(parseTimestamp).filter(Boolean);
+    function renderStatus() {
+        const d = state.data;
+        const raw = { fukubiki: d.updated_at, dogdra: d.dogdra && d.dogdra.updated_at, flower: d.flower && d.flower.updated_at }[state.tab];
+        const time = parseTimestamp(raw);
+        const failed = typeof raw === 'string' && raw.match(/取得失敗[:：]\s*([^）)]+)/);
+        const hours = time ? (Date.now() - time.getTime()) / 3600000 : 0;
 
-        if (!candidates.length) {
-            textEl.textContent = '更新日時不明';
-            return;
-        }
+        $('status').textContent = !time ? '更新日時不明' : `${jst.format(time)} ${failed ? '取得失敗' : '更新'}`;
 
-        const latest = new Date(Math.max(...candidates.map(d => d.getTime())));
-        const diffMs = Date.now() - latest.getTime();
-        const diffHours = Math.floor(diffMs / 3600000);
-        const diffDays = Math.floor(diffHours / 24);
-
-        const mm = String(latest.getMonth() + 1).padStart(2, '0');
-        const dd = String(latest.getDate()).padStart(2, '0');
-        const hh = String(latest.getHours()).padStart(2, '0');
-        const mi = String(latest.getMinutes()).padStart(2, '0');
-
-        textEl.textContent = '';
-        textEl.appendChild(document.createTextNode(`${mm}/${dd} ${hh}:${mi}`));
-
-        let ageLabel = '';
-        if (diffHours < 1 && diffMs >= 0) ageLabel = '最新';
-        else if (diffHours >= 1 && diffHours < 24) ageLabel = `${diffHours}時間前`;
-        else if (diffDays >= 1) ageLabel = `${diffDays}日前`;
-
-        if (ageLabel) {
-            const span = document.createElement('span');
-            span.className = 'freshness-age num';
-            span.textContent = ageLabel;
-            textEl.appendChild(span);
-        }
-
-        pill.classList.toggle('stale', diffHours >= 36);
-        pill.title = diffHours >= 36
-            ? `最終更新から ${diffDays}日以上経過しています（最新データ取得が止まっている可能性があります）`
-            : `最新データ取得済み (${mm}/${dd} ${hh}:${mi} JST)`;
+        let message = '';
+        if (failed) message = `最後の更新で価格を取得できなかったため、前回の価格を表示しています（${failed[1].trim().replace(/,\s*/g, '、')}）。`;
+        else if (hours >= 36) message = `${Math.floor(hours / 24)}日前から価格が更新されていません。`;
+        $('notice-text').textContent = message;
+        $('notice').hidden = !message;
     }
 
-    function syncFeeSwitches() {
-        document.querySelectorAll('.js-fee-switch').forEach(btn => {
-            btn.setAttribute('aria-checked', String(state.bazaarFee));
-        });
-    }
-
-    function applyAmbientGlow() {
-        document.body.dataset.themeGlow = state.verdictGlow[state.activeTab] || 'gata';
-    }
-
-    /* ── Tabs & Sliding Indicator ── */
-    function positionTabIndicator() {
-        const rail = document.getElementById('tab-rail');
-        const indicator = document.getElementById('tab-indicator');
-        const activeBtn = rail.querySelector('.tab-btn[aria-selected="true"]');
-        if (!activeBtn || !indicator) return;
-        const railRect = rail.getBoundingClientRect();
-        const btnRect = activeBtn.getBoundingClientRect();
-        indicator.style.width = `${btnRect.width}px`;
-        indicator.style.transform = `translateX(${btnRect.left - railRect.left - rail.clientLeft - 4}px)`;
-    }
-
+    /* ── タブ ── */
     function switchTab(name, updateHash = true) {
         if (!TABS.includes(name)) return;
-        state.activeTab = name;
-
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-            const isSelected = btn.dataset.tab === name;
-            btn.setAttribute('aria-selected', String(isSelected));
-            btn.tabIndex = isSelected ? 0 : -1;
+        state.tab = name;
+        TABS.forEach(t => {
+            const selected = t === name;
+            const btn = $(`tab-btn-${t}`);
+            btn.setAttribute('aria-selected', String(selected));
+            btn.tabIndex = selected ? 0 : -1;
+            $(`tab-${t}`).hidden = !selected;
         });
+        if (state.data) renderStatus();
+        if (updateHash && location.hash !== `#${name}`) history.replaceState(null, '', `#${name}`);
+    }
 
-        document.querySelectorAll('.tab-panel').forEach(panel => {
-            panel.classList.toggle('active', panel.id === 'tab-' + name);
+    /* ── ふくびき ── */
+    function renderStack(id, parts, max) {
+        const stack = $(id);
+        while (stack.children.length < PRIZES.length) stack.append(el('div', {}, el('span'), el('span')));
+        const height = stack.clientHeight || 336;
+        parts.forEach((v, i) => {
+            const seg = stack.children[i];
+            const px = v / max * height;
+            const top = i === parts.length - 1;
+            seg.style.height = `${v / max * 100}%`;
+            seg.children[0].textContent = PRIZES[i].label;
+            seg.children[1].textContent = gold(v);
+            // 文字が入らない薄さなら、いちばん上の帯は外に出し、間の帯は隠す（金額は表と合計で読める）
+            seg.classList.toggle('thin', px < 18 && top);
+            seg.classList.toggle('hide-label', px < 18 && !top);
         });
-
-        positionTabIndicator();
-        applyAmbientGlow();
-
-        if (updateHash && location.hash !== '#' + name) {
-            history.replaceState(null, '', '#' + name);
+        const total = parts.reduce((a, b) => a + b, 0);
+        const gap = (max - total) / max * 100;
+        const thinTop = parts[parts.length - 1] / max * height < 18;
+        stack.parentElement.dataset.thin = thinTop ? '1' : '';
+        if (stack.children[PRIZES.length]) stack.children[PRIZES.length].remove();
+        if (gap > 0.6 && !thinTop) {
+            const short = el('div', { className: 'short' });
+            short.style.height = `${gap}%`;
+            stack.append(short);
         }
     }
 
-    /* ── 1. Fukubiki Render ── */
     function renderFukubiki() {
-        const data = state.data;
-        if (!data || !data.aucland || !data.dwacha) return;
+        const { aucland, dwacha } = state.data;
+        if (!aucland || !dwacha) return;
+        const urls = aucland.urls || {};
+        const names = aucland.names || {};
+        const pulls = state.pulls;
+        const times = `${num(pulls)}回`;
 
-        const o1 = data.aucland.x, o2 = data.aucland.y, o3 = data.aucland.z;
-        const g1 = data.dwacha.x,  g2 = data.dwacha.y,  g3 = data.dwacha.z;
-        const urls = (data.aucland && data.aucland.urls) || DEFAULT_URLS.aucland;
-        const names = (data.aucland && data.aucland.names) || {};
-
-        document.getElementById('fuku-update-time').textContent = data.updated_at || '─';
-        document.getElementById('orgo-mode-sub').textContent = state.bazaarFee
-            ? '7日間平均（手数料5%控除）'
-            : '7日間平均（手数料控除なし）';
-
-        function setPrizeHeader(id, rankText, coinName) {
-            const th = document.getElementById(id);
-            th.textContent = '';
-            th.appendChild(document.createTextNode(rankText));
-            if (coinName) {
-                const sub = document.createElement('span');
-                sub.className = 'th-sub';
-                sub.textContent = coinName;
-                sub.title = coinName;
-                th.appendChild(sub);
+        $('prize-rows').replaceChildren(...PRIZES.map(({ key, label, rate }) => {
+            const price = aucland[key];
+            const orgo = el('td');
+            if (has(price)) {
+                orgo.append(el('b', {}, priceLink(urls[key] || DEFAULT_URLS.aucland[key], gold(price))));
+                if (names[key]) orgo.append(el('small', { textContent: names[key] }));
+                if (state.fee) orgo.append(el('small', { textContent: `手取り ${gold(Math.floor(price * FEE))}` }));
+            } else {
+                orgo.append('価格なし');
             }
-        }
+            return el('tr', {},
+                el('th', { scope: 'row' }, label, el('small', { className: 'note', textContent: ` ${(rate * 100).toFixed(2)}%` })),
+                orgo,
+                el('td', {}, el('b', { textContent: has(dwacha[key]) ? gold(dwacha[key]) : '価格なし' }), el('small', { textContent: '店売り' })));
+        }));
 
-        const p1Label = names.x ? `1等（${names.x}）` : '1等価格';
-        const p2Label = names.y ? `2等（${names.y}）` : '2等価格';
-        const p3Label = names.z ? `3等（${names.z}）` : '3等価格';
-        const evLabel = state.pulls === 1
-            ? '期待値 / 1回'
-            : `期待値 / ${state.pulls.toLocaleString('ja-JP')}回`;
-
-        setPrizeHeader('th-prize-1', '1等価格', names.x);
-        setPrizeHeader('th-prize-2', '2等価格', names.y);
-        setPrizeHeader('th-prize-3', '3等価格', names.z);
-        document.getElementById('th-fuku-ev').textContent = evLabel;
-
-        document.getElementById('o1').dataset.label = p1Label;
-        document.getElementById('o2').dataset.label = p2Label;
-        document.getElementById('o3').dataset.label = p3Label;
-        document.getElementById('o-score').dataset.label = evLabel;
-        document.getElementById('g-score').dataset.label = evLabel;
-
-        const feeMult = state.bazaarFee ? 0.95 : 1.0;
-        const subNet = v => (state.bazaarFee && v !== null)
-            ? `手取り ${Math.floor(v * 0.95).toLocaleString('ja-JP')} G`
-            : '';
-
-        buildPriceLinkCell(document.getElementById('o1'), o1, urls.x || DEFAULT_URLS.aucland.x, subNet(o1));
-        buildPriceLinkCell(document.getElementById('o2'), o2, urls.y || DEFAULT_URLS.aucland.y, subNet(o2));
-        buildPriceLinkCell(document.getElementById('o3'), o3, urls.z || DEFAULT_URLS.aucland.z, subNet(o3));
-
-        document.getElementById('g1').textContent = g1 != null ? g1.toLocaleString('ja-JP') + ' G' : '─';
-        document.getElementById('g2').textContent = g2 != null ? g2.toLocaleString('ja-JP') + ' G' : '─';
-        document.getElementById('g3').textContent = g3 != null ? g3.toLocaleString('ja-JP') + ' G' : '─';
-
-        const hasError = (o1 == null || o2 == null || o3 == null || g1 == null || g2 == null || g3 == null);
-        document.getElementById('fuku-error-banner').classList.toggle('show', hasError);
-
-        const card = document.getElementById('fuku-verdict-card');
-        const badge = document.getElementById('fuku-verdict-badge');
-        const title = document.getElementById('fuku-verdict-title');
-        const sub = document.getElementById('fuku-verdict-sub');
-        const kpiLabel = document.getElementById('fuku-kpi-label');
-        const kpiValue = document.getElementById('fuku-kpi-value');
-
-        if (hasError) {
-            card.className = 'verdict-hero even';
-            badge.textContent = 'データ不足';
-            title.textContent = '価格取得に失敗したため判定できません';
-            sub.textContent = '一部の景品相場が取得できませんでした。';
-            kpiLabel.textContent = '差額';
-            kpiValue.textContent = '─';
-            document.getElementById('o-score').textContent = '─';
-            document.getElementById('g-score').textContent = '─';
-            document.getElementById('bar-orgo').style.width = '0%';
-            document.getElementById('bar-gata').style.width = '0%';
-            document.getElementById('bar-orgo-val').textContent = '─';
-            document.getElementById('bar-gata-val').textContent = '─';
+        const complete = PRIZES.every(p => has(aucland[p.key]) && has(dwacha[p.key]));
+        $('fuku-fig').hidden = !complete;
+        if (!complete) {
+            setTitle('fuku-title', '価格が足りず', '比べられません');
+            $('fuku-lead').textContent = '次の更新で価格がそろうと計算できます。';
             return;
         }
 
-        // Exact floating-point EV per 1 pull (avoids premature Math.floor rounding error)
-        const oEv1 = (0.0016 * o1 + 0.0024 * o2 + 0.0032 * o3) * feeMult;
-        const gEv1 = 0.0016 * g1 + 0.0024 * g2 + 0.0032 * g3; // 1091.2
-        const diff1 = oEv1 - gEv1;
-        const diff100Abs = Math.round(Math.abs(diff1) * 100);
-        const pulls = state.pulls;
-        const oEvDisplay = Math.round(oEv1 * pulls);
-        const gEvDisplay = Math.round(gEv1 * pulls);
-        const diffSelected = Math.round(Math.abs(diff1) * pulls);
+        const orgo = PRIZES.map(p => aucland[p.key] * p.rate * (state.fee ? FEE : 1));
+        const gata = PRIZES.map(p => dwacha[p.key] * p.rate);
+        const orgoEv = orgo.reduce((a, b) => a + b, 0);
+        const gataEv = gata.reduce((a, b) => a + b, 0);
+        const diff = orgoEv - gataEv;
+        const leader = diff > 0 ? 'オーグリード' : 'ドワチャッカ';
+        const near = Math.round(Math.abs(diff) * 100) < 5000;
 
-        const oScoreEl = document.getElementById('o-score');
-        const gScoreEl = document.getElementById('g-score');
-        oScoreEl.textContent = `${oEvDisplay.toLocaleString('ja-JP')} G`;
-        gScoreEl.textContent = `${gEvDisplay.toLocaleString('ja-JP')} G`;
-        oScoreEl.className = oEv1 > gEv1 ? 'ev-highlight num' : 'price-mono num';
-        gScoreEl.className = gEv1 > oEv1 ? 'ev-highlight num' : 'price-mono num';
+        if (near) setTitle('fuku-title', 'どちらで引いても', 'ほぼ同じ');
+        else setTitle('fuku-title', `${leader}で`, '引くのがお得');
+        const amount = el('b', { textContent: gold(Math.abs(diff) * pulls) });
+        if (Math.abs(diff) < 0.01) $('fuku-lead').textContent = '期待値の差はありません';
+        else if (near) $('fuku-lead').replaceChildren(`${times}で `, amount, ` だけ${leader}が上`);
+        else $('fuku-lead').replaceChildren(`${times}で `, amount, ' の差');
 
-        // Comparative Bars
-        const maxEv = Math.max(oEv1, gEv1, 1);
-        document.getElementById('bar-orgo').style.width = `${(oEv1 / maxEv * 100).toFixed(1)}%`;
-        document.getElementById('bar-gata').style.width = `${(gEv1 / maxEv * 100).toFixed(1)}%`;
-        document.getElementById('bar-orgo-val').textContent = `${Math.round(oEv1).toLocaleString('ja-JP')} G/回`;
-        document.getElementById('bar-gata-val').textContent = `${Math.round(gEv1).toLocaleString('ja-JP')} G/回`;
-
-        kpiLabel.textContent = `${pulls.toLocaleString('ja-JP')}回あたりの差額`;
-        kpiValue.textContent = '';
-        const kpiNum = document.createTextNode(diffSelected > 0 ? `+${diffSelected.toLocaleString('ja-JP')}` : '0');
-        const kpiUnit = document.createElement('span');
-        kpiUnit.className = 'verdict-kpi-unit';
-        kpiUnit.textContent = 'G';
-        kpiValue.append(kpiNum, kpiUnit);
-
-        const feeLabel = state.bazaarFee ? '手数料5%控除後' : '手数料控除なし';
-
-        if (Math.abs(diff1) < 0.01) {
-            card.className = 'verdict-hero even';
-            badge.textContent = '完全同等';
-            title.textContent = '両大陸の期待値は現在まったく同じです';
-            sub.textContent = `1回あたり ${Math.round(gEv1).toLocaleString('ja-JP')} G（${feeLabel}）`;
-            state.verdictGlow.fukubiki = 'gata';
-        } else if (diff1 > 0 && diff100Abs >= 5000) {
-            card.className = 'verdict-hero orgo';
-            badge.textContent = 'おすすめ：オーグリード';
-            title.textContent = 'オーグリード大陸で引くのがお得です';
-            sub.textContent = `ドワチャッカより ${pulls.toLocaleString('ja-JP')}回あたり約 ${diffSelected.toLocaleString('ja-JP')} G 有利（${feeLabel}）`;
-            state.verdictGlow.fukubiki = 'orgo';
-        } else if (diff1 < 0 && diff100Abs >= 5000) {
-            card.className = 'verdict-hero gata';
-            badge.textContent = 'おすすめ：ドワチャッカ';
-            title.textContent = 'ドワチャッカ大陸で引くのがお得です';
-            sub.textContent = `オーグリードより ${pulls.toLocaleString('ja-JP')}回あたり約 ${diffSelected.toLocaleString('ja-JP')} G 有利（${feeLabel}）`;
-            state.verdictGlow.fukubiki = 'gata';
-        } else {
-            card.className = 'verdict-hero even';
-            badge.textContent = 'ほぼ同等';
-            title.textContent = '両大陸の期待値はほぼ同等です';
-            const leader = diff1 > 0 ? 'オーグリード' : 'ドワチャッカ';
-            sub.textContent = `${leader}の方が ${pulls.toLocaleString('ja-JP')}回あたり約 ${diffSelected.toLocaleString('ja-JP')} G だけ有利（${feeLabel}）`;
-            state.verdictGlow.fukubiki = 'gata';
-        }
-
-        if (state.activeTab === 'fukubiki') applyAmbientGlow();
+        $('fuku-fig-title').textContent = `${times}引いたときの期待値`;
+        $('ev-orgo').textContent = gold(orgoEv * pulls);
+        $('ev-gata').textContent = gold(gataEv * pulls);
+        const max = Math.max(orgoEv, gataEv) * pulls;
+        renderStack('stack-orgo', orgo.map(v => v * pulls), max);
+        renderStack('stack-gata', gata.map(v => v * pulls), max);
+        $('fuku-fig').classList.toggle('has-thin', !!document.querySelector('.strips [data-thin="1"]'));
     }
 
-    /* ── 2. Dogdra Render ── */
-    function setDogdraLaps(val, syncInput = true) {
-        const clamped = Math.max(1, Math.min(99, Math.floor(Number(val)) || 1));
-        state.laps = clamped;
-        const input = document.getElementById('dogdra-laps');
-        if (syncInput) input.value = String(clamped);
-        document.getElementById('laps-dec').disabled = clamped <= 1;
-        document.getElementById('laps-inc').disabled = clamped >= 99;
-        document.querySelectorAll('[data-laps]').forEach(btn => {
-            btn.classList.toggle('active', Number(btn.dataset.laps) === clamped);
-        });
+    /* ── ドグドラ ── */
+    function setLaps(value, syncInput = true) {
+        state.laps = Math.max(1, Math.min(99, Math.floor(Number(value)) || 1));
+        if (syncInput) $('laps').value = String(state.laps);
+        $('laps-dec').disabled = state.laps <= 1;
+        $('laps-inc').disabled = state.laps >= 99;
+        document.querySelectorAll('[data-laps]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.laps) === state.laps)));
         renderDogdra();
     }
 
+    function renderOdds(rewards, cost) {
+        const max = Math.max(...rewards, cost) * 1.12;
+        const pct = v => `${v / max * 100}%`;
+        const bar = (cls, v) => { const i = el('i', { className: cls }); i.style.height = pct(v); return i; };
+        const columns = rewards.map((v, i) => {
+            const col = v >= cost ? el('div', {}, bar('over', v - cost), bar('base', cost)) : el('div', {}, bar('under', cost - v), bar('base', v));
+            col.style.flex = `${DROPS[i].percent} 1 0`;
+            return col;
+        });
+        const line = el('i', { className: 'cost' });
+        line.style.bottom = pct(cost);
+        // いちばん左の帯がコストを超えるときは、文字を線の下（帯の中）に置く
+        const inside = rewards[0] >= cost;
+        const label = el('p', { className: inside ? 'inside' : '', textContent: `1戦のコスト ${gold(cost)}` });
+        if (inside) label.style.top = `${100 - cost / max * 100}%`; else label.style.bottom = pct(cost);
+        $('odds').replaceChildren(...columns, line, label);
+        $('odds-x').replaceChildren(...rewards.map((v, i) => {
+            const cell = el('span', {}, el('b', { textContent: DROPS[i].label }), `${DROPS[i].percent}%`, el('em', { textContent: gold(v) }));
+            cell.style.flex = `${DROPS[i].percent} 1 0`;
+            return cell;
+        }));
+    }
+
+    // 全戦の砕片の合計が need 個以上になる確率。1戦ずつ合計個数の分布を重ねて求める
+    function chanceOfShards(battles, need) {
+        const most = Math.max(...DROPS.map(d => d.shards));
+        let dist = Float64Array.of(1);
+        for (let i = 0; i < battles; i++) {
+            const next = new Float64Array(dist.length + most);
+            for (const { shards, percent } of DROPS) {
+                for (let total = 0; total < dist.length; total++) next[total + shards] += dist[total] * percent / 100;
+            }
+            dist = next;
+        }
+        return dist.reduce((sum, p, total) => total >= need ? sum + p : sum, 0);
+    }
+
+    // 必ず起きる・絶対に起きないとき以外は、100%・0% と書かない
+    function chanceText(battles, need) {
+        const counts = DROPS.map(d => d.shards * battles);
+        if (need <= Math.min(...counts)) return '100%';
+        if (need > Math.max(...counts)) return '0%';
+        const percent = chanceOfShards(battles, need) * 100;
+        if (percent < 1) return '1%未満';
+        return percent > 99 ? '99%以上' : `${Math.round(percent)}%`;
+    }
+
     function renderDogdra() {
-        const data = state.data;
-        if (!data) return;
-
-        const dd = data.dogdra || {};
-        const cell = dd.cell;
-        const shard = dd.shard;
-        const urls = dd.urls || DEFAULT_URLS.dogdra;
-
-        document.getElementById('dogdra-update-time').textContent = dd.updated_at || data.updated_at || '─';
-
-        const hasError = (cell == null || shard == null);
-        document.getElementById('dogdra-error-banner').classList.toggle('show', hasError);
-
-        buildPriceLinkCell(document.getElementById('dd-cell-price'), cell, urls.cell || DEFAULT_URLS.dogdra.cell);
-        buildPriceLinkCell(document.getElementById('dd-shard-price'), shard, urls.shard || DEFAULT_URLS.dogdra.shard);
-
-        const card = document.getElementById('dogdra-verdict-card');
-        const badge = document.getElementById('dogdra-verdict-badge');
-        const title = document.getElementById('dogdra-verdict-title');
-        const sub = document.getElementById('dogdra-verdict-sub');
-        const kpiValue = document.getElementById('dogdra-kpi-value');
-
-        if (hasError) {
-            card.className = 'verdict-hero even';
-            badge.textContent = 'データ不足';
-            title.textContent = '価格取得に失敗したため計算できません';
-            sub.textContent = '魔因細胞または輝晶の砕片の相場がありません。';
-            kpiValue.textContent = '─';
-            ['dd-cost', 'dd-reward', 'dd-low', 'dd-mid', 'dd-high', 'dd-cell-total', 'dd-shard-total'].forEach(id => {
-                document.getElementById(id).textContent = '─';
-            });
-            return;
-        }
-
+        if (!state.data) return;
+        const dd = state.data.dogdra || {};
+        const { cell, shard } = dd;
+        const urls = dd.urls || {};
         const laps = state.laps;
-        const totalBattles = 4 * laps;
-        const totalCells = 30 * laps;
-        const costPerPerson = totalCells * cell;
-        const expectedShards = 63.9 * totalBattles;
-        const rewardPerPerson = expectedShards * shard * 0.95;
-        const profitPerPerson = rewardPerPerson - costPerPerson;
-        const lowReward = 45 * shard * 0.95 * totalBattles;
-        const highReward = 99 * shard * 0.95 * totalBattles;
-        const roi = costPerPerson > 0 ? (profitPerPerson / costPerPerson) * 100 : 0;
+        const battles = laps * 4;
+        const cells = laps * 30;
+        const complete = has(cell) && has(shard);
 
-        document.getElementById('dd-cost').textContent = Math.round(costPerPerson).toLocaleString('ja-JP') + ' G';
-        document.getElementById('dd-cost-meta').textContent = `細胞 ${totalCells.toLocaleString('ja-JP')}個（${laps}周分）`;
-        document.getElementById('dd-reward').textContent = Math.round(rewardPerPerson).toLocaleString('ja-JP') + ' G';
-        document.getElementById('dd-reward-meta').textContent = `期待砕片 ${expectedShards.toLocaleString('ja-JP', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}個（計${totalBattles}戦）`;
+        const perBattle = DROPS.reduce((a, d) => a + d.shards * d.percent / 100, 0); // 63.9
+        const shards = perBattle * battles;
+        $('dd-cost-note').replaceChildren(has(cell) ? priceLink(urls.cell || DEFAULT_URLS.dogdra.cell, `魔因細胞 ${gold(cell)}`) : '魔因細胞 価格なし', ` × ${num(cells)}個`);
+        $('dd-reward-note').replaceChildren(has(shard) ? priceLink(urls.shard || DEFAULT_URLS.dogdra.shard, `輝晶の砕片 ${gold(shard)}`) : '輝晶の砕片 価格なし',
+            ` × ${shards.toLocaleString('ja-JP', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}個`);
 
-        document.getElementById('dd-low').textContent = Math.round(lowReward).toLocaleString('ja-JP') + ' G';
-        document.getElementById('dd-mid').textContent = Math.round(rewardPerPerson).toLocaleString('ja-JP') + ' G';
-        document.getElementById('dd-high').textContent = Math.round(highReward).toLocaleString('ja-JP') + ' G';
-
-        document.getElementById('dd-cell-total').textContent = `${totalCells.toLocaleString('ja-JP')}個 = ${Math.round(costPerPerson).toLocaleString('ja-JP')} G`;
-        document.getElementById('dd-shard-total').textContent = `99個 = ${(shard * 99).toLocaleString('ja-JP')} G`;
-
-        // Range Bar positioning
-        const minScale = Math.min(lowReward, costPerPerson) * 0.88;
-        const maxScale = Math.max(highReward, costPerPerson) * 1.04;
-        const span = Math.max(maxScale - minScale, 1);
-        const pct = v => Math.max(2, Math.min(98, ((v - minScale) / span) * 100));
-
-        const lowPct = pct(lowReward);
-        const highPct = pct(highReward);
-        const evPct = pct(rewardPerPerson);
-        const costPct = pct(costPerPerson);
-
-        const spanEl = document.getElementById('dd-range-span');
-        spanEl.style.left = `${lowPct}%`;
-        spanEl.style.width = `${Math.max(4, highPct - lowPct)}%`;
-        document.getElementById('dd-marker-ev').style.left = `${evPct}%`;
-        document.getElementById('dd-marker-cost').style.left = `${costPct}%`;
-
-        const lapLabel = `${laps}周（計${totalBattles}戦）`;
-        const profitAbs = Math.round(Math.abs(profitPerPerson));
-        const roiText = `${roi >= 0 ? '+' : ''}${roi.toFixed(1)}%`;
-
-        kpiValue.textContent = '';
-        const sign = profitPerPerson >= 0 ? '+' : '-';
-        kpiValue.appendChild(document.createTextNode(`${sign}${profitAbs.toLocaleString('ja-JP')}`));
-        const unit = document.createElement('span');
-        unit.className = 'verdict-kpi-unit';
-        unit.textContent = 'G';
-        kpiValue.appendChild(unit);
-
-        if (profitPerPerson >= 0) {
-            card.className = 'verdict-hero profit';
-            badge.textContent = `黒字見込み (${roiText})`;
-            title.textContent = `${lapLabel}で期待値プラスです`;
-            const lowProfit = Math.round(lowReward - costPerPerson);
-            sub.textContent = lowProfit >= 0
-                ? `オール下振れ（砕片45×全戦）でも +${lowProfit.toLocaleString('ja-JP')} G の黒字圏内`
-                : `1戦あたり期待利益 +${Math.round(profitPerPerson / totalBattles).toLocaleString('ja-JP')} G`;
-            state.verdictGlow.dogdra = 'profit';
-        } else {
-            card.className = 'verdict-hero loss';
-            badge.textContent = `赤字見込み (${roiText})`;
-            title.textContent = `${lapLabel}は期待値マイナスです`;
-            sub.textContent = `1戦あたり約 ${Math.round(Math.abs(profitPerPerson) / totalBattles).toLocaleString('ja-JP')} G の赤字見込み`;
-            state.verdictGlow.dogdra = 'loss';
-        }
-
-        if (state.activeTab === 'dogdra') applyAmbientGlow();
-    }
-
-    /* ── 3. Flower Render ── */
-    function renderFlowerFilterPills() {
-        const container = document.getElementById('flower-filter-bar');
-        const items = (state.data && state.data.flower && state.data.flower.items) || [];
-        container.textContent = '';
-
-        FLOWER_CATEGORIES.forEach(cat => {
-            const count = cat.key === 'all'
-                ? items.length
-                : items.filter(i => Array.isArray(i.cats) && i.cats.includes(cat.key)).length;
-
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'filter-pill' + (state.flowerFilter === cat.key ? ' active' : '');
-            btn.dataset.cat = cat.key;
-            btn.appendChild(document.createTextNode(cat.label));
-
-            const badge = document.createElement('span');
-            badge.className = 'filter-count';
-            badge.textContent = String(count);
-            btn.appendChild(badge);
-
-            btn.addEventListener('click', () => {
-                state.flowerFilter = cat.key;
-                container.querySelectorAll('.filter-pill').forEach(el => {
-                    el.classList.toggle('active', el.dataset.cat === cat.key);
-                });
-                renderFlowerTable();
-            });
-
-            container.appendChild(btn);
-        });
-    }
-
-    function updateFlowerSortButtons() {
-        const priceBtn = document.getElementById('sort-price-btn');
-        const nameBtn = document.getElementById('sort-name-btn');
-        const arrowPrice = document.getElementById('sort-arrow-price');
-        const arrowName = document.getElementById('sort-arrow-name');
-
-        priceBtn.classList.toggle('active', state.flowerSortKey === 'price');
-        nameBtn.classList.toggle('active', state.flowerSortKey === 'name');
-        arrowPrice.textContent = state.flowerSortKey === 'price' ? (state.flowerSortDir === 1 ? '↑' : '↓') : '↕';
-        arrowName.textContent = state.flowerSortKey === 'name' ? (state.flowerSortDir === 1 ? '↑' : '↓') : '↕';
-    }
-
-    function renderFlowerTable() {
-        const flowerData = state.data && state.data.flower;
-        if (!flowerData || !Array.isArray(flowerData.items)) return;
-
-        const items = flowerData.items;
-        const isTorune = state.flowerFilter === 'トルネコ';
-        const isDream  = state.flowerFilter === 'ゆめのかけら';
-        const TICKET_COST = 10000;
-        const DREAM_FRAGMENTS = 5;
-        const feeMult = state.bazaarFee ? 0.95 : 1.0;
-        const q = state.flowerSearch.trim().toLowerCase();
-
-        const catFiltered = state.flowerFilter === 'all'
-            ? items.slice()
-            : items.filter(i => Array.isArray(i.cats) && i.cats.includes(state.flowerFilter));
-
-        // Top 3 unique prices computed within the active category (dense ranking, tie-safe)
-        const pricedInCat = catFiltered.filter(i => i.price !== null && i.price !== undefined);
-        const top3Unique = [...new Set(pricedInCat.map(i => i.price))]
-            .sort((a, b) => b - a)
-            .slice(0, 3);
-
-        // Build rank lookup within category (price desc)
-        const sortedForRank = pricedInCat.slice().sort((a, b) => b.price - a.price);
-        const rankMap = new Map();
-        let lastPrice = null;
-        let currentRank = 0;
-        sortedForRank.forEach((item, idx) => {
-            if (item.price !== lastPrice) {
-                currentRank = idx + 1;
-                lastPrice = item.price;
-            }
-            rankMap.set(item.name, currentRank);
-        });
-
-        let visible = q
-            ? catFiltered.filter(i => i.name.toLowerCase().includes(q))
-            : catFiltered;
-
-        visible.sort((a, b) => {
-            const aNull = a.price === null || a.price === undefined;
-            const bNull = b.price === null || b.price === undefined;
-            if (aNull !== bNull) return aNull ? 1 : -1;
-            if (state.flowerSortKey === 'name') {
-                return state.flowerSortDir * a.name.localeCompare(b.name, 'ja');
-            }
-            if (!aNull && !bNull && a.price !== b.price) {
-                return state.flowerSortDir * (a.price - b.price);
-            }
-            return a.name.localeCompare(b.name, 'ja');
-        });
-
-        document.getElementById('flower-price-th').textContent = isTorune
-            ? (state.bazaarFee ? 'バザー相場 / 純利益(券・5%控除)' : 'バザー相場 / 券差引(手数料なし)')
-            : isDream
-                ? (state.bazaarFee ? 'バザー相場 / かけら単価(5%控除)' : 'バザー相場 / かけら単価(÷5個)')
-                : (state.bazaarFee ? 'バザー相場 / 手取り(5%控除)' : 'バザー相場（7日平均）');
-
-        const tbody = document.getElementById('flower-tbody');
-        tbody.textContent = '';
-
-        if (visible.length === 0) {
-            const tr = document.createElement('tr');
-            const td = document.createElement('td');
-            td.colSpan = 2;
-            td.className = 'empty-state';
-            td.textContent = '該当するフラワーが見つかりませんでした。';
-            tr.appendChild(td);
-            tbody.appendChild(tr);
-            document.getElementById('flower-summary-count').textContent = '0件表示';
+        $('dd-fig').hidden = !complete;
+        $('dd-result').hidden = !complete;
+        if (!complete) {
+            setTitle('dd-title', '価格が足りず', '計算できません');
+            $('dd-note').textContent = '次の更新で価格がそろうと計算できます。';
+            ['dd-cost', 'dd-reward', 'dd-chance'].forEach(id => { $(id).textContent = '−'; });
+            $('dd-chance-note').textContent = '';
             return;
         }
 
-        const frag = document.createDocumentFragment();
-        visible.forEach(item => {
-            const tr = document.createElement('tr');
-            const hasPrice = item.price !== null && item.price !== undefined;
-            const topIdx = hasPrice ? top3Unique.indexOf(item.price) : -1;
+        const net = shard * FEE;
+        const cost = cells * cell;
+        const reward = shards * net;
+        const need = Math.ceil(cost / net);
+        const profit = reward - cost;
+        const rate = cost > 0 ? profit / cost * 100 : 0;
 
-            if (topIdx === 0) tr.className = 'flower-row-top1';
-            else if (topIdx === 1) tr.className = 'flower-row-top2';
-            else if (topIdx === 2) tr.className = 'flower-row-top3';
-
-            // Left cell: rank + color swatch + name
-            const tdName = document.createElement('td');
-            const nameWrap = document.createElement('div');
-            nameWrap.className = 'flower-name-cell';
-
-            const rankEl = document.createElement('span');
-            rankEl.className = 'rank-pill' + (topIdx === 0 ? ' r1' : topIdx === 1 ? ' r2' : topIdx === 2 ? ' r3' : '');
-            rankEl.textContent = hasPrice ? String(rankMap.get(item.name)) : '−';
-
-            const swatch = document.createElement('span');
-            swatch.className = 'flower-swatch';
-            swatch.style.backgroundColor = FLOWER_COLORS[item.name] || '#94a3b8';
-            swatch.setAttribute('aria-hidden', 'true');
-
-            const link = document.createElement('a');
-            link.className = 'flower-link';
-            link.href = item.url;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-            link.textContent = item.name;
-
-            nameWrap.append(rankEl, swatch, link);
-            tdName.appendChild(nameWrap);
-
-            // Right cell: price + net/profit sub-chip
-            const tdPrice = document.createElement('td');
-            if (!hasPrice) {
-                const badge = document.createElement('span');
-                badge.className = 'err-badge';
-                badge.textContent = '取得失敗';
-                tdPrice.appendChild(badge);
-            } else {
-                const pLink = document.createElement('a');
-                pLink.className = 'price-link num';
-                pLink.href = item.url;
-                pLink.target = '_blank';
-                pLink.rel = 'noopener noreferrer';
-                pLink.textContent = item.price.toLocaleString('ja-JP') + ' G';
-                pLink.appendChild(createExtIcon());
-                tdPrice.appendChild(pLink);
-
-                if (isTorune) {
-                    const net = Math.floor(item.price * feeMult) - TICKET_COST;
-                    const chip = document.createElement('div');
-                    const chipSpan = document.createElement('span');
-                    chipSpan.className = 'net-chip num ' + (net >= 0 ? 'pos' : 'neg');
-                    chipSpan.textContent = `${state.bazaarFee ? '純利益' : '券差引'} ${net >= 0 ? '+' : ''}${net.toLocaleString('ja-JP')} G`;
-                    chip.appendChild(chipSpan);
-                    tdPrice.appendChild(chip);
-                } else if (isDream) {
-                    const perFrag = Math.floor((item.price * feeMult) / DREAM_FRAGMENTS);
-                    const chip = document.createElement('div');
-                    const chipSpan = document.createElement('span');
-                    chipSpan.className = 'net-chip pos num';
-                    chipSpan.textContent = `かけら単価 ${perFrag.toLocaleString('ja-JP')} G/個`;
-                    chip.appendChild(chipSpan);
-                    tdPrice.appendChild(chip);
-                } else if (state.bazaarFee) {
-                    const takeHome = Math.floor(item.price * 0.95);
-                    const chip = document.createElement('div');
-                    const chipSpan = document.createElement('span');
-                    chipSpan.className = 'net-chip muted num';
-                    chipSpan.textContent = `手取り ${takeHome.toLocaleString('ja-JP')} G`;
-                    chip.appendChild(chipSpan);
-                    tdPrice.appendChild(chip);
-                }
-            }
-
-            tr.append(tdName, tdPrice);
-            frag.appendChild(tr);
-        });
-
-        tbody.appendChild(frag);
-        document.getElementById('flower-summary-count').textContent =
-            `${visible.length}件表示 / カテゴリ計 ${catFiltered.length}件`;
+        setTitle('dd-title', `${laps}周（${battles}戦）で`, `${profit >= 0 ? '黒字' : '赤字'}見込み`);
+        $('dd-result').textContent = `${signed(profit)} G`;
+        $('dd-result').className = `result ${profit >= 0 ? 'gain' : 'loss'}`;
+        $('dd-note').textContent = `1人あたりの収支（${rate >= 0 ? '+' : '−'}${Math.abs(rate).toFixed(1)}%）、1戦あたり ${signed(profit / battles)} G`;
+        $('dd-cost').textContent = gold(cost);
+        $('dd-reward').textContent = gold(reward);
+        $('dd-chance-note').textContent = `輝晶の砕片 ${num(need)}個分以上で黒字`;
+        $('dd-chance').textContent = chanceText(battles, need);
+        renderOdds(DROPS.map(d => d.shards * net), 30 * cell / 4);
     }
 
-    /* ── Event Wiring ── */
+    /* ── フラワー ── */
+    function renderCategories() {
+        const items = state.data.flower.items;
+        $('flower-cats').replaceChildren(...FLOWER_CATEGORIES.map(c => {
+            const count = c.key === 'all' ? items.length : items.filter(i => (i.cats || []).includes(c.key)).length;
+            const btn = el('button', { type: 'button' }, c.label, el('small', { textContent: String(count) }));
+            btn.setAttribute('aria-pressed', String(state.cat === c.key));
+            btn.addEventListener('click', () => {
+                state.cat = c.key;
+                [...$('flower-cats').children].forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+                renderFlowers();
+            });
+            return btn;
+        }));
+    }
+
+    // 選んだ入手方法に応じた、相場の下に出す金額
+    function netOf(price) {
+        const base = price * (state.fee ? FEE : 1);
+        if (state.cat === 'トルネコ') {
+            const v = Math.floor(base) - TICKET_COST;
+            return { text: `利益 ${signed(v)} G`, className: v >= 0 ? 'gain' : 'loss' };
+        }
+        if (state.cat === 'ゆめのかけら') return { text: `かけら1個 ${gold(Math.floor(base / DREAM_FRAGMENTS))}`, className: '' };
+        return state.fee ? { text: `手取り ${gold(Math.floor(base))}`, className: '' } : null;
+    }
+
+    function pick(index) {
+        const row = state.rows[index];
+        if (!row) return;
+        const net = netOf(row.price);
+        $('picked').replaceChildren(priceLink(row.url, row.name), el('b', { textContent: gold(row.price) }),
+            net ? el('small', { textContent: net.text, className: net.className }) : '');
+        [...$('spectrum').children].forEach((bar, i) => bar.classList.toggle('on', i === index));
+    }
+
+    function renderFlowers() {
+        const flower = state.data && state.data.flower;
+        if (!flower || !Array.isArray(flower.items)) return;
+
+        const inCat = flower.items.filter(i => state.cat === 'all' || (i.cats || []).includes(state.cat));
+        const rank = new Map();
+        let last = null, current = 0;
+        inCat.filter(i => has(i.price)).sort((a, b) => b.price - a.price).forEach((item, i) => {
+            if (item.price !== last) { current = i + 1; last = item.price; }
+            rank.set(item.name, current);
+        });
+
+        const query = state.query.trim().toLowerCase();
+        const visible = inCat.filter(i => i.name.toLowerCase().includes(query)).sort((a, b) => {
+            if (has(a.price) !== has(b.price)) return has(a.price) ? -1 : 1;
+            const byName = a.name.localeCompare(b.name, 'ja');
+            if (state.sortKey === 'name') return state.sortDir * byName;
+            return state.sortDir * ((a.price || 0) - (b.price || 0)) || byName;
+        });
+
+        state.rows = visible.filter(i => has(i.price));
+        const max = Math.max(1, ...state.rows.map(r => r.price));
+        $('flower-chart').hidden = !state.rows.length;
+        $('spectrum').classList.remove('picking');
+        $('spectrum').replaceChildren(...state.rows.map(r => {
+            const bar = el('i');
+            bar.style.height = `${r.price / max * 100}%`;
+            bar.style.backgroundColor = FLOWER_COLORS[r.name] || '#a3a3a3';
+            return bar;
+        }));
+        pick(0);
+
+        $('flower-list').replaceChildren(...visible.map(item => {
+            const swatch = el('i');
+            swatch.style.backgroundColor = FLOWER_COLORS[item.name] || '#a3a3a3';
+            const price = el('span', { className: 'price' });
+            if (has(item.price)) {
+                const net = netOf(item.price);
+                price.append(el('b', { textContent: gold(item.price) }));
+                if (net) price.append(el('small', { textContent: net.text, className: net.className }));
+            } else {
+                price.append('価格なし');
+            }
+            const r = rank.get(item.name);
+            return el('li', { className: r <= 3 ? 'top3' : '' }, swatch, el('span', { className: 'rank', textContent: r ? String(r) : '−' }),
+                el('span', {}, priceLink(item.url, item.name)), price);
+        }));
+        $('flower-empty').hidden = visible.length > 0;
+        $('flower-count').textContent = visible.length === inCat.length ? `${inCat.length}件` : `${inCat.length}件中 ${visible.length}件`;
+        $('flower-legend').textContent = state.cat === 'トルネコ' ? '7日間平均の価格と、券代10,000 Gを引いた利益' : '7日間平均の価格';
+
+        document.querySelectorAll('[data-sort]').forEach(b => {
+            const active = b.dataset.sort === state.sortKey;
+            b.setAttribute('aria-pressed', String(active));
+            b.classList.toggle('asc', active && state.sortDir > 0);
+            b.title = active ? (state.sortDir > 0 ? '小さい順・あいうえお順' : '大きい順・逆順') : '';
+        });
+    }
+
+    /* ── 操作 ── */
     function initControls() {
-        // Tabs
-        document.querySelectorAll('.tab-btn').forEach(btn => {
+        document.querySelectorAll('[data-tab]').forEach(btn => {
             btn.addEventListener('click', () => switchTab(btn.dataset.tab));
             btn.addEventListener('keydown', e => {
-                const idx = TABS.indexOf(btn.dataset.tab);
-                if (e.key === 'ArrowRight') {
-                    e.preventDefault();
-                    const next = TABS[(idx + 1) % TABS.length];
-                    switchTab(next);
-                    document.getElementById('tab-btn-' + next).focus();
-                } else if (e.key === 'ArrowLeft') {
-                    e.preventDefault();
-                    const prev = TABS[(idx - 1 + TABS.length) % TABS.length];
-                    switchTab(prev);
-                    document.getElementById('tab-btn-' + prev).focus();
-                }
+                const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+                if (!step) return;
+                e.preventDefault();
+                const next = TABS[(TABS.indexOf(btn.dataset.tab) + step + TABS.length) % TABS.length];
+                switchTab(next);
+                $(`tab-btn-${next}`).focus();
             });
         });
-
         window.addEventListener('hashchange', () => {
-            const h = location.hash.replace('#', '');
-            if (TABS.includes(h) && h !== state.activeTab) {
-                switchTab(h, false);
-            }
+            const h = location.hash.slice(1);
+            if (TABS.includes(h) && h !== state.tab) switchTab(h, false);
         });
 
-        window.addEventListener('resize', positionTabIndicator);
+        document.querySelectorAll('[data-pulls]').forEach(btn => btn.addEventListener('click', () => {
+            state.pulls = Number(btn.dataset.pulls);
+            document.querySelectorAll('[data-pulls]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+            renderFukubiki();
+        }));
 
-        // Pull count buttons
-        document.querySelectorAll('[data-pulls]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.pulls = Number(btn.dataset.pulls);
-                document.querySelectorAll('[data-pulls]').forEach(el => {
-                    el.classList.toggle('active', Number(el.dataset.pulls) === state.pulls);
-                });
+        const fees = [...document.querySelectorAll('.js-fee')];
+        fees.forEach(box => {
+            box.checked = state.fee;
+            box.addEventListener('change', () => {
+                state.fee = box.checked;
+                saveFee(state.fee);
+                fees.forEach(b => { b.checked = state.fee; });
                 renderFukubiki();
+                renderFlowers();
             });
         });
 
-        // Bazaar 5% fee toggle (synced across Fukubiki & Flower)
-        syncFeeSwitches();
-        document.querySelectorAll('.js-fee-switch').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.bazaarFee = !state.bazaarFee;
-                saveBoolPref('dqx_bazaar_fee', state.bazaarFee);
-                syncFeeSwitches();
+        const laps = $('laps');
+        $('laps-dec').addEventListener('click', () => setLaps(state.laps - 1));
+        $('laps-inc').addEventListener('click', () => setLaps(state.laps + 1));
+        document.querySelectorAll('[data-laps]').forEach(b => b.addEventListener('click', () => setLaps(b.dataset.laps)));
+        laps.addEventListener('input', () => {
+            const v = parseInt(laps.value, 10);
+            if (!Number.isNaN(v)) setLaps(v, v < 1 || v > 99);
+        });
+        laps.addEventListener('blur', () => setLaps(laps.value));
+
+        $('flower-search').addEventListener('input', e => { state.query = e.target.value; renderFlowers(); });
+        document.querySelectorAll('[data-sort]').forEach(btn => btn.addEventListener('click', () => {
+            const key = btn.dataset.sort;
+            if (state.sortKey === key) state.sortDir *= -1;
+            else { state.sortKey = key; state.sortDir = key === 'price' ? -1 : 1; }
+            renderFlowers();
+        }));
+
+        // 棒グラフは、なぞった位置の花を上に表示する
+        const spectrum = $('spectrum');
+        const pickAt = e => {
+            const index = [...spectrum.children].findIndex(b => e.clientX < b.getBoundingClientRect().right);
+            if (index < 0) return;
+            spectrum.classList.add('picking');
+            pick(index);
+        };
+        spectrum.addEventListener('pointermove', pickAt);
+        spectrum.addEventListener('pointerdown', pickAt);
+        spectrum.addEventListener('pointerleave', e => {
+            if (e.pointerType !== 'mouse') return;
+            spectrum.classList.remove('picking');
+            pick(0);
+        });
+
+        $('retry').addEventListener('click', load);
+        window.addEventListener('resize', () => { if (state.data) renderFukubiki(); });
+    }
+
+    /* ── 読み込み ── */
+    function load() {
+        $('loading').hidden = false;
+        $('retry').hidden = true;
+        $('loading-text').textContent = '相場を読み込んでいます';
+        fetch('./data.json', { cache: 'no-store' })
+            .then(res => {
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return res.json();
+            })
+            .then(data => {
+                state.data = data;
+                $('loading').hidden = true;
+                $('main').hidden = false;
+                renderStatus();
                 renderFukubiki();
-                renderFlowerTable();
-            });
-        });
-
-        // Dogdra stepper & presets
-        const lapsInput = document.getElementById('dogdra-laps');
-        document.getElementById('laps-dec').addEventListener('click', () => setDogdraLaps(state.laps - 1));
-        document.getElementById('laps-inc').addEventListener('click', () => setDogdraLaps(state.laps + 1));
-        document.querySelectorAll('[data-laps]').forEach(btn => {
-            btn.addEventListener('click', () => setDogdraLaps(Number(btn.dataset.laps)));
-        });
-        lapsInput.addEventListener('input', () => {
-            if (lapsInput.value === '') return;
-            const parsed = parseInt(lapsInput.value, 10);
-            if (!Number.isNaN(parsed)) {
-                const clamped = Math.max(1, Math.min(99, parsed));
-                setDogdraLaps(clamped, parsed !== clamped);
-            }
-        });
-        lapsInput.addEventListener('blur', () => {
-            setDogdraLaps(lapsInput.value, true);
-        });
-
-        // Flower search & sort
-        const searchInput = document.getElementById('flower-search');
-        const clearBtn = document.getElementById('flower-search-clear');
-        searchInput.addEventListener('input', () => {
-            state.flowerSearch = searchInput.value;
-            clearBtn.classList.toggle('visible', state.flowerSearch.length > 0);
-            renderFlowerTable();
-        });
-        clearBtn.addEventListener('click', () => {
-            searchInput.value = '';
-            state.flowerSearch = '';
-            clearBtn.classList.remove('visible');
-            renderFlowerTable();
-            searchInput.focus();
-        });
-
-        document.querySelectorAll('[data-sort]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const key = btn.dataset.sort;
-                if (state.flowerSortKey === key) {
-                    state.flowerSortDir *= -1;
-                } else {
-                    state.flowerSortKey = key;
-                    state.flowerSortDir = key === 'price' ? -1 : 1;
+                setLaps(state.laps);
+                if (data.flower && Array.isArray(data.flower.items)) {
+                    renderCategories();
+                    renderFlowers();
                 }
-                updateFlowerSortButtons();
-                renderFlowerTable();
+            })
+            .catch(err => {
+                $('loading-text').textContent = '相場を読み込めませんでした。通信状況を確認してください。';
+                $('retry').hidden = false;
+                console.error(err);
             });
-        });
-        updateFlowerSortButtons();
     }
 
     initControls();
-
-    // Restore tab from hash before first paint
-    const initialHash = location.hash.replace('#', '');
-    switchTab(TABS.includes(initialHash) ? initialHash : 'fukubiki', false);
-    requestAnimationFrame(positionTabIndicator);
-
-    // Fetch market data
-    fetch('./data.json', { cache: 'no-store' })
-        .then(res => {
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            return res.json();
-        })
-        .then(data => {
-            state.data = data;
-            document.getElementById('loading').style.display = 'none';
-            document.getElementById('main-app').style.display = 'block';
-
-            updateFreshnessPill(data);
-            renderFukubiki();
-            setDogdraLaps(1);
-
-            if (data.flower) {
-                document.getElementById('flower-update-time').textContent = data.flower.updated_at || '─';
-                const hasFlowerErr = Array.isArray(data.flower.items) && data.flower.items.some(i => i.price == null);
-                document.getElementById('flower-error-banner').classList.toggle('show', hasFlowerErr);
-                renderFlowerFilterPills();
-                renderFlowerTable();
-            }
-
-            requestAnimationFrame(positionTabIndicator);
-        })
-        .catch(err => {
-            const loadingEl = document.getElementById('loading');
-            loadingEl.textContent = '相場データの読み込みに失敗しました。ページを再読み込みしてください。';
-            console.error(err);
-        });
+    const initial = location.hash.slice(1);
+    switchTab(TABS.includes(initial) ? initial : 'fukubiki', false);
+    load();
 })();
 </script>
 </body>
