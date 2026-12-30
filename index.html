@@ -168,9 +168,7 @@ h3 { font-size: 15px; font-weight: 700; }
 .choices button[aria-pressed="true"] { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); color: var(--text); font-weight: 700; }
 .choices small { margin-left: 6px; font-size: 12px; font-weight: 500; color: var(--text-3); }
 
-.check { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; color: var(--text-2); cursor: pointer; }
-.check:hover { color: var(--text); }
-.check input { width: 18px; height: 18px; margin: 0; accent-color: var(--text); cursor: pointer; }
+.nowrap { white-space: nowrap; }
 
 .stepper { display: inline-flex; align-items: center; }
 .stepper button { width: 36px; height: 36px; border: 1px solid var(--control); border-radius: 4px; display: grid; place-items: center; }
@@ -360,7 +358,6 @@ footer div { display: flex; flex-wrap: wrap; gap: 8px 24px; }
     .result { font-size: 28px; }
     .choices button, .button, .stepper button, .stepper input { height: 44px; }
     .stepper button { width: 44px; }
-    .check { min-height: 44px; }
     .stack { height: 288px; }
     .stack div { padding: 0 8px; font-size: 12px; }
     .odds { height: 232px; }
@@ -424,12 +421,11 @@ footer div { display: flex; flex-wrap: wrap; gap: 8px 24px; }
                             <button type="button" data-pulls="100" aria-pressed="true">100回</button>
                             <button type="button" data-pulls="1000" aria-pressed="false">1,000回</button>
                         </div>
-                        <label class="check"><input type="checkbox" class="js-fee">バザー手数料5%を引く</label>
                     </div>
                 </div>
                 <div class="split-fig" id="fuku-fig">
                     <h3 id="fuku-fig-title"></h3>
-                    <p class="note">1〜3等の当たり分</p>
+                    <p class="note">1〜3等の当たり分。オーグリードは手数料5%を引いた額</p>
                     <div class="strips">
                         <figure><figcaption>オーグリード<b id="ev-orgo"></b></figcaption><div class="stack" id="stack-orgo"></div></figure>
                         <figure><figcaption>ドワチャッカ<b id="ev-gata"></b></figcaption><div class="stack" id="stack-gata"></div></figure>
@@ -447,7 +443,7 @@ footer div { display: flex; flex-wrap: wrap; gap: 8px 24px; }
                 <div>
                     <h3>計算式について</h3>
                     <p>1〜3等の景品価格をそれぞれ <code>x, y, z</code> とし、通常時の当選確率（1等: 0.16% / 2等: 0.24% / 3等: 0.32%）を乗じた <code>0.0016x + 0.0024y + 0.0032z</code> を1回あたりの期待値（1〜3等分のみ）として計算しています。チャンスモード・4等以下の共通景品は考慮していません。</p>
-                    <p>「バザー手数料5%を引く」を選ぶと、バザー売却前提のオーグリード期待値に <code>× 0.95</code> を適用します。ドワチャッカは店売り固定（1等: 297,000 G / 2等: 150,000 G / 3等: 80,000 G）のため、手数料なしで常に <code>1,091.2 G</code> / 1回です。</p>
+                    <p>オーグリードの景品はバザーで売る前提で、手数料5%を引くため <code>× 0.95</code> しています。ドワチャッカは店売り固定（1等: 297,000 G / 2等: 150,000 G / 3等: 80,000 G）のため、手数料なしで常に <code>1,091.2 G</code> / 1回です。</p>
                     <p>100回換算の期待値差が <code>5,000 G</code> 未満の場合は「ほぼ同じ」と判定しています。</p>
                     <h3>データ引用元</h3>
                     <p>オーグリードの相場は <a href="https://dqx-souba.game-blog.app" target="_blank" rel="noopener">DQX相場情報サイト</a> の7日間平均価格を取得しています。</p>
@@ -488,7 +484,7 @@ footer div { display: flex; flex-wrap: wrap; gap: 8px 24px; }
                     <dl class="rows">
                         <div><dt>コスト<small id="dd-cost-note"></small></dt><dd id="dd-cost"></dd></div>
                         <div><dt>期待報酬<small id="dd-reward-note"></small></dt><dd id="dd-reward"></dd></div>
-                        <div><dt>黒字になる確率<small id="dd-chance-note"></small></dt><dd id="dd-chance"></dd></div>
+                        <div><dt>回収率<small>期待報酬 ÷ コスト。100%を超えると黒字</small></dt><dd id="dd-return"></dd></div>
                     </dl>
                 </div>
             </div>
@@ -498,7 +494,7 @@ footer div { display: flex; flex-wrap: wrap; gap: 8px 24px; }
                     <h3>計算式について</h3>
                     <p>4人持ち寄りで1周4戦を前提としています。1人あたり魔因細胞30個／周が持ち寄りコストです。ドロップは砕片45個（45%）/ 砕片75個（45%）/ 輝晶核1個（10%）の3パターン（推定確率）で、輝晶核は砕片99個換算で計算しています。</p>
                     <p>1戦あたりの期待砕片数 = <code>0.45×45 + 0.45×75 + 0.10×99 = 63.9個</code>。バザー手数料5%を差し引いた <code>63.9 × 砕片価格 × 0.95 × 4戦 × 周数</code> が期待報酬です。</p>
-                    <p>黒字になる確率は、各戦のドロップが互いに影響しないものとして、手数料5%を引いた報酬がコスト以上になる組み合わせの確率を合計しています。</p>
+                    <p>回収率は <code>期待報酬 ÷ コスト</code> です。報酬もコストも周数に比例するため、周数を変えても同じ値になります。</p>
                     <h3>データ引用元</h3>
                     <p>魔因細胞・輝晶の砕片の相場は <a href="https://dqx-souba.game-blog.app" target="_blank" rel="noopener">DQX相場情報サイト</a> の7日間平均価格を取得しています。</p>
                 </div>
@@ -520,9 +516,8 @@ footer div { display: flex; flex-wrap: wrap; gap: 8px 24px; }
                     <button type="button" data-sort="price">価格<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
                     <button type="button" data-sort="name">名前<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
                 </div>
-                <label class="check"><input type="checkbox" class="js-fee">バザー手数料5%を引く</label>
             </div>
-            <div class="list-head note"><span id="flower-count" role="status"></span><span id="flower-legend"></span></div>
+            <div class="list-head note"><span id="flower-count" class="nowrap" role="status"></span><span id="flower-legend"></span></div>
             <ol class="flowers" id="flower-list"></ol>
             <p class="empty" id="flower-empty" hidden>この条件に合う花はありません。</p>
         </section>
@@ -647,7 +642,6 @@ footer div { display: flex; flex-wrap: wrap; gap: 8px 24px; }
         tab: 'fukubiki',
         pulls: 100,
         laps: 1,
-        fee: loadFee(),
         cat: 'all',
         query: '',
         sortKey: 'price',
@@ -675,18 +669,6 @@ footer div { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 
     function priceLink(url, text) {
         return el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: text });
-    }
-
-    function loadFee() {
-        try {
-            const v = localStorage.getItem('dqx_bazaar_fee');
-            if (v === 'true' || v === 'false') return v === 'true';
-        } catch (_) {}
-        return true;
-    }
-
-    function saveFee(v) {
-        try { localStorage.setItem('dqx_bazaar_fee', String(v)); } catch (_) {}
     }
 
     /* ── 更新状況 ── */
@@ -772,7 +754,7 @@ footer div { display: flex; flex-wrap: wrap; gap: 8px 24px; }
             if (has(price)) {
                 orgo.append(el('b', {}, priceLink(urls[key] || DEFAULT_URLS.aucland[key], gold(price))));
                 if (names[key]) orgo.append(el('small', { textContent: names[key] }));
-                if (state.fee) orgo.append(el('small', { textContent: `手取り ${gold(Math.floor(price * FEE))}` }));
+                orgo.append(el('small', { textContent: `手取り ${gold(Math.floor(price * FEE))}` }));
             } else {
                 orgo.append('価格なし');
             }
@@ -790,7 +772,7 @@ footer div { display: flex; flex-wrap: wrap; gap: 8px 24px; }
             return;
         }
 
-        const orgo = PRIZES.map(p => aucland[p.key] * p.rate * (state.fee ? FEE : 1));
+        const orgo = PRIZES.map(p => aucland[p.key] * p.rate * FEE);
         const gata = PRIZES.map(p => dwacha[p.key] * p.rate);
         const orgoEv = orgo.reduce((a, b) => a + b, 0);
         const gataEv = gata.reduce((a, b) => a + b, 0);
@@ -847,30 +829,6 @@ footer div { display: flex; flex-wrap: wrap; gap: 8px 24px; }
         }));
     }
 
-    // 全戦の砕片の合計が need 個以上になる確率。1戦ずつ合計個数の分布を重ねて求める
-    function chanceOfShards(battles, need) {
-        const most = Math.max(...DROPS.map(d => d.shards));
-        let dist = Float64Array.of(1);
-        for (let i = 0; i < battles; i++) {
-            const next = new Float64Array(dist.length + most);
-            for (const { shards, percent } of DROPS) {
-                for (let total = 0; total < dist.length; total++) next[total + shards] += dist[total] * percent / 100;
-            }
-            dist = next;
-        }
-        return dist.reduce((sum, p, total) => total >= need ? sum + p : sum, 0);
-    }
-
-    // 必ず起きる・絶対に起きないとき以外は、100%・0% と書かない
-    function chanceText(battles, need) {
-        const counts = DROPS.map(d => d.shards * battles);
-        if (need <= Math.min(...counts)) return '100%';
-        if (need > Math.max(...counts)) return '0%';
-        const percent = chanceOfShards(battles, need) * 100;
-        if (percent < 1) return '1%未満';
-        return percent > 99 ? '99%以上' : `${Math.round(percent)}%`;
-    }
-
     function renderDogdra() {
         if (!state.data) return;
         const dd = state.data.dogdra || {};
@@ -885,33 +843,30 @@ footer div { display: flex; flex-wrap: wrap; gap: 8px 24px; }
         const shards = perBattle * battles;
         $('dd-cost-note').replaceChildren(has(cell) ? priceLink(urls.cell || DEFAULT_URLS.dogdra.cell, `魔因細胞 ${gold(cell)}`) : '魔因細胞 価格なし', ` × ${num(cells)}個`);
         $('dd-reward-note').replaceChildren(has(shard) ? priceLink(urls.shard || DEFAULT_URLS.dogdra.shard, `輝晶の砕片 ${gold(shard)}`) : '輝晶の砕片 価格なし',
-            ` × ${shards.toLocaleString('ja-JP', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}個`);
+            ` × ${shards.toLocaleString('ja-JP', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}個 `, el('span', { className: 'nowrap', textContent: '− 手数料5%' }));
 
         $('dd-fig').hidden = !complete;
         $('dd-result').hidden = !complete;
         if (!complete) {
             setTitle('dd-title', '価格が足りず', '計算できません');
             $('dd-note').textContent = '次の更新で価格がそろうと計算できます。';
-            ['dd-cost', 'dd-reward', 'dd-chance'].forEach(id => { $(id).textContent = '−'; });
-            $('dd-chance-note').textContent = '';
+            ['dd-cost', 'dd-reward', 'dd-return'].forEach(id => { $(id).textContent = '−'; });
             return;
         }
 
         const net = shard * FEE;
         const cost = cells * cell;
         const reward = shards * net;
-        const need = Math.ceil(cost / net);
         const profit = reward - cost;
-        const rate = cost > 0 ? profit / cost * 100 : 0;
 
         setTitle('dd-title', `${laps}周（${battles}戦）で`, `${profit >= 0 ? '黒字' : '赤字'}見込み`);
         $('dd-result').textContent = `${signed(profit)} G`;
         $('dd-result').className = `result ${profit >= 0 ? 'gain' : 'loss'}`;
-        $('dd-note').textContent = `1人あたりの収支（${rate >= 0 ? '+' : '−'}${Math.abs(rate).toFixed(1)}%）、1戦あたり ${signed(profit / battles)} G`;
+        $('dd-note').textContent = `1人あたりの収支。1戦あたり ${signed(profit / battles)} G`;
         $('dd-cost').textContent = gold(cost);
         $('dd-reward').textContent = gold(reward);
-        $('dd-chance-note').textContent = `輝晶の砕片 ${num(need)}個分以上で黒字`;
-        $('dd-chance').textContent = chanceText(battles, need);
+        // 切り捨てて、赤字なのに100.0%と出るのを防ぐ
+        $('dd-return').textContent = cost > 0 ? `${(Math.floor(reward / cost * 1000) / 10).toFixed(1)}%` : '−';
         renderOdds(DROPS.map(d => d.shards * net), 30 * cell / 4);
     }
 
@@ -933,13 +888,13 @@ footer div { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 
     // 選んだ入手方法に応じた、相場の下に出す金額
     function netOf(price) {
-        const base = price * (state.fee ? FEE : 1);
+        const base = price * FEE;
         if (state.cat === 'トルネコ') {
             const v = Math.floor(base) - TICKET_COST;
             return { text: `利益 ${signed(v)} G`, className: v >= 0 ? 'gain' : 'loss' };
         }
         if (state.cat === 'ゆめのかけら') return { text: `かけら1個 ${gold(Math.floor(base / DREAM_FRAGMENTS))}`, className: '' };
-        return state.fee ? { text: `手取り ${gold(Math.floor(base))}`, className: '' } : null;
+        return { text: `手取り ${gold(Math.floor(base))}`, className: '' };
     }
 
     function pick(index) {
@@ -947,7 +902,7 @@ footer div { display: flex; flex-wrap: wrap; gap: 8px 24px; }
         if (!row) return;
         const net = netOf(row.price);
         $('picked').replaceChildren(priceLink(row.url, row.name), el('b', { textContent: gold(row.price) }),
-            net ? el('small', { textContent: net.text, className: net.className }) : '');
+            el('small', { textContent: net.text, className: net.className }));
         [...$('spectrum').children].forEach((bar, i) => bar.classList.toggle('on', i === index));
     }
 
@@ -989,8 +944,7 @@ footer div { display: flex; flex-wrap: wrap; gap: 8px 24px; }
             const price = el('span', { className: 'price' });
             if (has(item.price)) {
                 const net = netOf(item.price);
-                price.append(el('b', { textContent: gold(item.price) }));
-                if (net) price.append(el('small', { textContent: net.text, className: net.className }));
+                price.append(el('b', { textContent: gold(item.price) }), el('small', { textContent: net.text, className: net.className }));
             } else {
                 price.append('価格なし');
             }
@@ -1000,7 +954,10 @@ footer div { display: flex; flex-wrap: wrap; gap: 8px 24px; }
         }));
         $('flower-empty').hidden = visible.length > 0;
         $('flower-count').textContent = visible.length === inCat.length ? `${inCat.length}件` : `${inCat.length}件中 ${visible.length}件`;
-        $('flower-legend').textContent = state.cat === 'トルネコ' ? '7日間平均の価格と、券代10,000 Gを引いた利益' : '7日間平均の価格';
+        $('flower-legend').textContent = {
+            'トルネコ': '7日間平均と、手数料・券代10,000 Gを引いた利益',
+            'ゆめのかけら': '7日間平均の価格と、手数料5%を引いたかけら1個分',
+        }[state.cat] || '7日間平均の価格と、手数料5%を引いた手取り';
 
         document.querySelectorAll('[data-sort]').forEach(b => {
             const active = b.dataset.sort === state.sortKey;
@@ -1033,18 +990,6 @@ footer div { display: flex; flex-wrap: wrap; gap: 8px 24px; }
             document.querySelectorAll('[data-pulls]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
             renderFukubiki();
         }));
-
-        const fees = [...document.querySelectorAll('.js-fee')];
-        fees.forEach(box => {
-            box.checked = state.fee;
-            box.addEventListener('change', () => {
-                state.fee = box.checked;
-                saveFee(state.fee);
-                fees.forEach(b => { b.checked = state.fee; });
-                renderFukubiki();
-                renderFlowers();
-            });
-        });
 
         const laps = $('laps');
         $('laps-dec').addEventListener('click', () => setLaps(state.laps - 1));
